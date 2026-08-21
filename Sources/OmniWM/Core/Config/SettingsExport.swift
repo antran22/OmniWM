@@ -45,6 +45,7 @@ struct SettingsExport: Equatable {
 
     var bordersEnabled: Bool
     var borderWidth: Double
+    var borderOffset: Double
     var borderColorRed: Double
     var borderColorGreen: Double
     var borderColorBlue: Double
@@ -171,6 +172,7 @@ extension SettingsExport {
             defaultLayoutType: LayoutType.niri.rawValue,
             bordersEnabled: true,
             borderWidth: 5.0,
+            borderOffset: 0.0,
             borderColorRed: 0.084585202284378935,
             borderColorGreen: 1.0,
             borderColorBlue: 0.97930003794467602,

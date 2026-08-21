@@ -40,7 +40,7 @@ enum TerminalCellWidth {
         for scalar in character.unicodeScalars {
             let properties = scalar.properties
 
-            if (0x1F1E6 ... 0x1F1FF).contains(scalar.value) {
+            if (0x1F1E6...0x1F1FF).contains(scalar.value) {
                 regionalIndicatorCount += 1
             } else if properties.isEmojiPresentation {
                 hasDefaultEmojiPresentation = true
@@ -57,17 +57,15 @@ enum TerminalCellWidth {
             if scalarWidth >= 0 {
                 width += Int(scalarWidth)
             } else if properties.generalCategory != .control,
-                      !properties.isDefaultIgnorableCodePoint
+                !properties.isDefaultIgnorableCodePoint
             {
                 width += 1
             }
         }
 
-        if regionalIndicatorCount == 2 ||
-            hasDefaultEmojiPresentation ||
-            (hasEmojiPresentationSelector && emojiCount > 0) ||
-            (hasKeycap && emojiCount > 0) ||
-            (hasJoiner && emojiCount >= 2)
+        if regionalIndicatorCount == 2 || hasDefaultEmojiPresentation
+            || (hasEmojiPresentationSelector && emojiCount > 0) || (hasKeycap && emojiCount > 0)
+            || (hasJoiner && emojiCount >= 2)
         {
             return 2
         }

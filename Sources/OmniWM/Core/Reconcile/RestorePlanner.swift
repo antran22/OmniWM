@@ -353,16 +353,19 @@ struct RestorePlanner {
         let firstAssignedMonitorId = sortedMonitors.first(where: {
             visibleAssignments[$0.id] != nil
         })?.id
-        let resolvedInteractionMonitorId = isNonManagedFocusActive
-            ? connectedInteractionMonitorId
-            ?? pendingFocusMonitorId
-            ?? firstAssignedMonitorId
-            ?? sortedMonitors.first?.id
-            : confirmedFocusMonitorId
-            ?? pendingFocusMonitorId
-            ?? connectedInteractionMonitorId
-            ?? firstAssignedMonitorId
-            ?? sortedMonitors.first?.id
+        let resolvedInteractionMonitorId: Monitor.ID?
+        if isNonManagedFocusActive {
+            resolvedInteractionMonitorId = connectedInteractionMonitorId
+                ?? pendingFocusMonitorId
+                ?? firstAssignedMonitorId
+                ?? sortedMonitors.first?.id
+        } else {
+            resolvedInteractionMonitorId = confirmedFocusMonitorId
+                ?? pendingFocusMonitorId
+                ?? connectedInteractionMonitorId
+                ?? firstAssignedMonitorId
+                ?? sortedMonitors.first?.id
+        }
 
         let resolvedPreviousInteractionMonitorId: Monitor.ID?
         if let connectedInteractionMonitorId,

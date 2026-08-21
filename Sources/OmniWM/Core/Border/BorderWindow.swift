@@ -90,10 +90,13 @@ final class BorderWindow {
         forceOrdering: Bool = false
     ) -> Bool {
         BorderOpMetricsRecorder.shared.noteUpdate()
-        let scale = backingScale(for: targetFrame)
+        let expansion = config.offset + config.width
+        let targetBorderFrame = targetFrame.insetBy(dx: -expansion, dy: -expansion)
+        let scale = backingScale(for: targetBorderFrame)
         let resolvedCornerRadii = cornerRadii.nonnegative
 
-        var frame = targetFrame.roundedToPhysicalPixels(scale: scale)
+        var frame = targetBorderFrame.roundedToPhysicalPixels(scale: scale)
+        guard frame.width > 0, frame.height > 0 else { return false }
         appliedFrame = frame
         origin = ScreenCoordinateSpace.toWindowServer(rect: frame).origin
         frame.origin = .zero
@@ -180,14 +183,15 @@ final class BorderWindow {
         BorderOpMetricsRecorder.shared.noteRedraw()
 
         let borderWidth = config.width
+        let offset = config.offset
         let cornerRadii = currentCornerRadii
-        let outerRadii = cornerRadii.adding(borderWidth)
+        let outerRadii = cornerRadii.adding(offset + borderWidth)
 
         context.saveGState()
         context.clear(frame)
 
         let innerRect = frame.insetBy(dx: borderWidth, dy: borderWidth)
-        let innerPath = Self.roundedRectPath(in: innerRect, radii: cornerRadii)
+        let innerPath = Self.roundedRectPath(in: innerRect, radii: cornerRadii.adding(offset))
 
         let clipPath = CGMutablePath()
         clipPath.addRect(frame)
@@ -272,7 +276,7 @@ final class BorderWindow {
 
     func updateConfig(_ newConfig: BorderConfig) {
         guard config != newConfig else { return }
-        if config.color != newConfig.color || config.width != newConfig.width {
+        if config.color != newConfig.color || config.width != newConfig.width || config.offset != newConfig.offset {
             needsRedraw = true
         }
         config = newConfig

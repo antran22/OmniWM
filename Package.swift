@@ -1,9 +1,10 @@
-// swift-tools-version: 6.4
+// swift-tools-version: 6.2
 import Foundation
 import PackageDescription
 
 let packageDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().path
-let ghosttyMacOSLibraryDirectory = "\(packageDirectory)/Frameworks/GhosttyKit.xcframework/macos-arm64"
+let ghosttyMacOSLibraryDirectory =
+    "\(packageDirectory)/Frameworks/GhosttyKit.xcframework/macos-arm64"
 
 let package = Package(
     name: "OmniWM",
@@ -18,7 +19,7 @@ let package = Package(
         .executable(
             name: "omniwmctl",
             targets: ["OmniWMCtl"]
-        )
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/mattt/swift-toml.git", from: "2.0.0")
@@ -45,17 +46,19 @@ let package = Package(
                 "GhosttyKit",
                 "OmniWMIPC",
                 "OmniWMMenuBarAssertion",
-                .product(name: "TOML", package: "swift-toml")
+                .product(name: "TOML", package: "swift-toml"),
             ],
             path: "Sources/OmniWM",
             resources: [
                 .process("Resources"),
-                .copy("Core/IssueReporter/Prompts")
+                .copy("Core/IssueReporter/Prompts"),
             ],
             swiftSettings: [
                 .swiftLanguageMode(.v6),
                 .interoperabilityMode(.C),
-                .unsafeFlags(["-Xfrontend", "-disable-autolink-framework", "-Xfrontend", "FoundationModels"])
+                .unsafeFlags([
+                    "-Xfrontend", "-disable-autolink-framework", "-Xfrontend", "FoundationModels",
+                ]),
             ],
             linkerSettings: [
                 .linkedFramework("AppKit"),
@@ -68,7 +71,6 @@ let package = Package(
                 .linkedLibrary("c++"),
                 .unsafeFlags(["-L\(ghosttyMacOSLibraryDirectory)"]),
                 .unsafeFlags(["-F/System/Library/PrivateFrameworks", "-framework", "SkyLight"]),
-                .unsafeFlags(["-weak_framework", "FoundationModels"])
             ]
         ),
         .executableTarget(
@@ -97,6 +99,6 @@ let package = Package(
             swiftSettings: [
                 .swiftLanguageMode(.v6)
             ]
-        )
+        ),
     ]
 )

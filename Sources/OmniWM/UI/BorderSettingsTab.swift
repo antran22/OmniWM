@@ -29,6 +29,18 @@ struct BorderSettingsTab: View {
                         syncBorderConfig()
                     }
 
+                    SettingsSliderRow(
+                        label: "Border Offset",
+                        value: $settings.borderOffset,
+                        range: 0 ... 20,
+                        step: 0.5,
+                        valueText: String(format: "%.1f px", settings.borderOffset),
+                        valueWidth: 56
+                    )
+                    .onChange(of: settings.borderOffset) { _, _ in
+                        syncBorderConfig()
+                    }
+
                     ColorPicker("Border Color", selection: colorBinding, supportsOpacity: true)
                         .onChange(of: settings.borderColorRed) { _, _ in debouncedColorSync() }
                         .onChange(of: settings.borderColorGreen) { _, _ in debouncedColorSync() }
