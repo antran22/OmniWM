@@ -166,6 +166,10 @@ final class SettingsStore {
         didSet { scheduleSave() }
     }
 
+    var borderOffset = SettingsStore.defaultExport.borderOffset {
+        didSet { scheduleSave() }
+    }
+
     var borderColorRed = SettingsStore.defaultExport.borderColorRed {
         didSet { scheduleSave() }
     }
@@ -716,6 +720,7 @@ final class SettingsStore {
             defaultLayoutType: defaultLayoutType.rawValue,
             bordersEnabled: bordersEnabled,
             borderWidth: borderWidth,
+            borderOffset: borderOffset,
             borderColorRed: borderColorRed,
             borderColorGreen: borderColorGreen,
             borderColorBlue: borderColorBlue,
@@ -842,6 +847,7 @@ final class SettingsStore {
 
         bordersEnabled = export.bordersEnabled
         borderWidth = SettingsStore.validatedBorderWidth(export.borderWidth)
+        borderOffset = SettingsStore.validatedBorderOffset(export.borderOffset)
         borderColorRed = SettingsStore.validatedColorComponent(export.borderColorRed)
         borderColorGreen = SettingsStore.validatedColorComponent(export.borderColorGreen)
         borderColorBlue = SettingsStore.validatedColorComponent(export.borderColorBlue)
@@ -1331,6 +1337,10 @@ final class SettingsStore {
 
     static func validatedBorderWidth(_ width: Double) -> Double {
         min(12.0, max(1.0, width))
+    }
+
+    static func validatedBorderOffset(_ offset: Double) -> Double {
+        min(20.0, max(0.0, offset))
     }
 
     static func validatedColorComponent(_ value: Double) -> Double {

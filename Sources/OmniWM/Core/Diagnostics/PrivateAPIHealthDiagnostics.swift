@@ -7,7 +7,7 @@ import Carbon
 import CoreGraphics
 import Foundation
 import IOKit.pwr_mgt
-import ScreenCaptureKit
+@preconcurrency import ScreenCaptureKit
 
 enum PrivateAPISelfTestOutcome: String, Sendable {
     case works
