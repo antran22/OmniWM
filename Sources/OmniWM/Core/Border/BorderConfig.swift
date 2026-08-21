@@ -6,15 +6,18 @@ import AppKit
 struct BorderConfig: Equatable {
     var enabled: Bool
     var width: CGFloat
+    var offset: CGFloat
     var color: NSColor
 
     init(
         enabled: Bool = false,
         width: CGFloat = 4.0,
+        offset: CGFloat = 0.0,
         color: NSColor = .systemBlue
     ) {
         self.enabled = enabled
         self.width = width
+        self.offset = offset
         self.color = color
     }
 
@@ -28,6 +31,7 @@ struct BorderConfig: Equatable {
         return BorderConfig(
             enabled: settings.bordersEnabled,
             width: CGFloat(settings.borderWidth),
+            offset: CGFloat(settings.borderOffset),
             color: color
         )
     }

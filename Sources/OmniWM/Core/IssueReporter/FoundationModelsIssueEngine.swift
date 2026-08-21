@@ -11,7 +11,7 @@ final class FoundationModelsIssueEngine: IssueRewriting {
         switch SystemLanguageModel.default.availability {
         case .available:
             .available
-        case let .unavailable(reason):
+        case .unavailable(let reason):
             Self.map(reason)
         @unknown default:
             .modelNotReady
@@ -24,11 +24,11 @@ final class FoundationModelsIssueEngine: IssueRewriting {
             instructions = IssueTemplate.rewriteInstructions
         } else {
             instructions = """
-            \(IssueTemplate.rewriteInstructions)
+                \(IssueTemplate.rewriteInstructions)
 
-            \(IssueTemplate.hotkeyContextPreamble)
-            \(hotkeyContext)
-            """
+                \(IssueTemplate.hotkeyContextPreamble)
+                \(hotkeyContext)
+                """
         }
         let session = LanguageModelSession {
             instructions
@@ -37,7 +37,7 @@ final class FoundationModelsIssueEngine: IssueRewriting {
             let generated = try await session.respond(
                 to: freeform,
                 generating: GeneratedIssue.self,
-                options: GenerationOptions(samplingMode: .greedy)
+                options: GenerationOptions(sampling: .greedy)
             ).content
             let body = IssueTemplate.assemble(
                 summary: generated.summary,
@@ -52,7 +52,9 @@ final class FoundationModelsIssueEngine: IssueRewriting {
         }
     }
 
-    private static func map(_ reason: SystemLanguageModel.Availability.UnavailableReason) -> IssueAIAvailability {
+    private static func map(_ reason: SystemLanguageModel.Availability.UnavailableReason)
+        -> IssueAIAvailability
+    {
         switch reason {
         case .deviceNotEligible:
             .deviceNotEligible
@@ -77,8 +79,12 @@ private struct GeneratedIssue {
     var stepsToReproduce: String
     @Guide(description: "What the user expected to happen, or 'Not provided'")
     var expectedBehavior: String
-    @Guide(description: "What actually happened and how it deviates from expected, or 'Not provided'")
+    @Guide(
+        description: "What actually happened and how it deviates from expected, or 'Not provided'")
     var actualBehavior: String
-    @Guide(description: "Other context the user gave: layout, monitors, app/window, hotkey+command, or 'Not provided'")
+    @Guide(
+        description:
+            "Other context the user gave: layout, monitors, app/window, hotkey+command, or 'Not provided'"
+    )
     var additionalContext: String
 }

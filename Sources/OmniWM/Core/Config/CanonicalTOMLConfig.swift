@@ -98,6 +98,7 @@ struct CanonicalTOMLConfig: Codable, Equatable {
     struct Borders: Codable, Equatable {
         var enabled: Bool
         var width: Double
+        var offset: Double
         var color: Color
 
         struct Color: Codable, Equatable {
@@ -696,6 +697,7 @@ extension CanonicalTOMLConfig.Borders {
 
         enabled = try container.decode(Bool.self, forKey: .enabled, default: defaults.enabled, recovering: recovering)
         width = try container.decode(Double.self, forKey: .width, default: defaults.width, recovering: recovering)
+        offset = try container.decode(Double.self, forKey: .offset, default: defaults.offset, recovering: recovering)
         color = try container.decode(Color.self, forKey: .color, default: defaults.color, recovering: recovering)
     }
 }
@@ -1190,6 +1192,7 @@ extension CanonicalTOMLConfig {
         borders = Borders(
             enabled: export.bordersEnabled,
             width: export.borderWidth,
+            offset: export.borderOffset,
             color: Borders.Color(
                 red: export.borderColorRed,
                 green: export.borderColorGreen,
@@ -1312,6 +1315,7 @@ extension CanonicalTOMLConfig {
             defaultLayoutType: general.defaultLayoutType,
             bordersEnabled: borders.enabled,
             borderWidth: borders.width,
+            borderOffset: borders.offset,
             borderColorRed: borders.color.red,
             borderColorGreen: borders.color.green,
             borderColorBlue: borders.color.blue,

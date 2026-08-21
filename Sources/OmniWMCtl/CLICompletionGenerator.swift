@@ -408,29 +408,27 @@ enum CLICompletionGenerator {
             "complete -c omniwmctl -f -n '__fish_seen_subcommand_from completion' -a '\(shell.rawValue)'"
         }
 
-        return (
-            [helperFunctions]
-                + baseLines
-                + queryLines
-                + queryFlagLines.sorted()
-                + queryFieldLines.sorted()
-                + commandRootLines
-                + commandNestedLines.sorted()
-                + commandPathArgumentLines.sorted()
-                + commandFallbackLines.sorted()
-                + commandSecondArgumentLines.sorted()
-                + ruleLines
-                + ruleDefinitionLines
-                + ruleApplyLines
-                + subscribeLines
-                + watchLines
-                + workspaceLines
-                + workspaceMoveDirectionLines
-                + workspaceMoveFlagLines
-                + windowLines
-                + shellLines
-        )
-        .joined(separator: "\n")
+        var lines = [helperFunctions]
+        lines += baseLines
+        lines += queryLines
+        lines += queryFlagLines.sorted()
+        lines += queryFieldLines.sorted()
+        lines += commandRootLines
+        lines += commandNestedLines.sorted()
+        lines += commandPathArgumentLines.sorted()
+        lines += commandFallbackLines.sorted()
+        lines += commandSecondArgumentLines.sorted()
+        lines += ruleLines
+        lines += ruleDefinitionLines
+        lines += ruleApplyLines
+        lines += subscribeLines
+        lines += watchLines
+        lines += workspaceLines
+        lines += workspaceMoveDirectionLines
+        lines += workspaceMoveFlagLines
+        lines += windowLines
+        lines += shellLines
+        return lines.joined(separator: "\n")
     }
 
     private static var topLevelCommands: [String] {

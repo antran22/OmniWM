@@ -189,13 +189,14 @@ struct WindowClassificationRulesSnapshot: Codable, Equatable, Sendable {
     }
 
     private static func estimatedDiagnosticBytes(_ rule: AppRule) -> Int {
-        256
-            + min(rule.bundleId.utf8.count, RuntimeTraceLimits.diagnosticStringBytes)
-            + min(rule.appNameSubstring?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
-            + min(rule.titleSubstring?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
-            + min(rule.titleRegex?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
-            + min(rule.axRole?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
-            + min(rule.axSubrole?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
-            + min(rule.assignToWorkspace?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
+        var total = 256
+        total += min(rule.bundleId.utf8.count, RuntimeTraceLimits.diagnosticStringBytes)
+        total += min(rule.appNameSubstring?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
+        total += min(rule.titleSubstring?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
+        total += min(rule.titleRegex?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
+        total += min(rule.axRole?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
+        total += min(rule.axSubrole?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
+        total += min(rule.assignToWorkspace?.utf8.count ?? 0, RuntimeTraceLimits.diagnosticStringBytes)
+        return total
     }
 }
