@@ -107,12 +107,6 @@
       "minWidth": 360
     },
     {
-      "bundleId": "com.mitchellh.ghostty",
-      "id": "7876C9EF-437E-4D4F-9C27-B1B02F4AABCE",
-      "minHeight": 48,
-      "minWidth": 90
-    },
-    {
       "assignToWorkspace": "2",
       "bundleId": "com.apple.MobileSMS",
       "id": "552FB77D-BF0E-4737-90A6-B5BC6986C579",

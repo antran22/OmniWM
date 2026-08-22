@@ -207,43 +207,6 @@
     "expectedPolicy": "full",
     "note": "Deliberate browserPictureInPicture built-in rule."
   },
-  "ghostty": {
-    "aeroSpaceLabel": "window",
-    "expectedDisposition": "managed",
-    "expectedPolicy": "full"
-  },
-  "ghostty_about": {
-    "aeroSpaceLabel": "dialog",
-    "expectedDisposition": "floating",
-    "expectedPolicy": "full"
-  },
-  "ghostty_check_for_updates_1_dialog": {
-    "aeroSpaceLabel": "window",
-    "expectedDisposition": "managed",
-    "expectedPolicy": "full"
-  },
-  "ghostty_check_for_updates_2_alert": {
-    "aeroSpaceLabel": "dialog",
-    "expectedDisposition": "floating",
-    "expectedPolicy": "handsOffSurface",
-    "note": "Known miss of noButtonsOnNonStandardSubrole; see firefox_non_native_fullscreen."
-  },
-  "ghostty_config_error": {
-    "aeroSpaceLabel": "dialog",
-    "expectedDisposition": "floating",
-    "expectedPolicy": "handsOffSurface",
-    "note": "Sits at kCGPopUpMenuWindowLevel (101), at or above the overlay floor, so OmniWM treats it as an overlay. An error dialog at popup-menu level is unusual enough that deferring to the level is defensible."
-  },
-  "ghostty_quick_terminal": {
-    "aeroSpaceLabel": "popup",
-    "expectedDisposition": "floating",
-    "expectedPolicy": "handsOffSurface"
-  },
-  "ghostty_window_decorations_false": {
-    "aeroSpaceLabel": "window",
-    "expectedDisposition": "managed",
-    "expectedPolicy": "full"
-  },
   "intellij": {
     "aeroSpaceLabel": "window",
     "expectedDisposition": "managed",

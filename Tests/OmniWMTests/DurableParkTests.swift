@@ -651,8 +651,8 @@ final class DurableParkTests: XCTestCase {
         XCTAssertEqual(
             resolver(962_101),
             .full,
-            "an untracked window must fail open, otherwise OmniWM's own border, bar and Quake "
-                + "surfaces would stop being positioned"
+            "an untracked window must fail open, otherwise OmniWM's own border and bar surfaces "
+                + "would stop being positioned"
         )
     }
 
