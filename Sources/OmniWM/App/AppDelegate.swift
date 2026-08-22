@@ -8,13 +8,11 @@ import OmniWMIPC
 struct MonitorSetupPresentationPolicy {
     static func shouldAutomaticallyPresent(
         status: MonitorSetupStatus,
-        monitors: [Monitor],
-        launchOverlayFinished: Bool
+        monitors: [Monitor]
     ) -> Bool {
         status == .notPresented
             && monitors.count >= 2
             && monitors.allSatisfy { $0.frame.width > 1 && $0.frame.height > 1 }
-            && launchOverlayFinished
     }
 }
 
@@ -66,10 +64,8 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     private var cliManager: AppCLIManager?
     private var updateCoordinator: (any AppUpdateCoordinating)?
     private var runtimeStateStore: RuntimeStateStore?
-    private var launchOverlayController: LaunchOverlayController?
     private var monitorSetupScreenObserver: NSObjectProtocol?
     private var monitorSetupEvaluationTask: Task<Void, Never>?
-    private var launchOverlayFinished = false
 
     public func applicationDidFinishLaunching(_: Notification) {
         NSApplication.shared.setActivationPolicy(.accessory)
@@ -160,14 +156,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         updateCoordinator.startAutomaticChecks()
 
         startMonitorSetupPresentationObservation()
-        let overlay = LaunchOverlayController()
-        launchOverlayController = overlay
-        overlay.play { [weak self] in
-            guard let self else { return }
-            launchOverlayController = nil
-            launchOverlayFinished = true
-            scheduleMonitorSetupEvaluation()
-        }
+        scheduleMonitorSetupEvaluation()
     }
 
     func startIPCServer(controller: WMController) throws {
@@ -206,7 +195,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func scheduleMonitorSetupEvaluation() {
-        guard launchOverlayFinished else { return }
         monitorSetupEvaluationTask?.cancel()
         monitorSetupEvaluationTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
@@ -222,8 +210,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
         else { return }
         let shouldPresent = MonitorSetupPresentationPolicy.shouldAutomaticallyPresent(
             status: settings.monitorSetupStatus,
-            monitors: Monitor.current(),
-            launchOverlayFinished: launchOverlayFinished
+            monitors: Monitor.current()
         )
         guard shouldPresent else {
             if settings.monitorSetupStatus != .notPresented {

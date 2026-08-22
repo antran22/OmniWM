@@ -19,17 +19,6 @@ enum OmniWMBrandMark {
         return image
     }
 
-    static func omniWordmarkPath(in rect: CGRect) -> CGPath {
-        guard let glyph = glyphPath("Omni") else { return CGMutablePath() }
-        return fit(glyph, into: rect)
-    }
-
-    static var omniWordmarkAspect: CGFloat {
-        guard let glyph = glyphPath("Omni") else { return 2.6 }
-        let box = glyph.boundingBoxOfPath
-        return box.height > 0 ? box.width / box.height : 2.6
-    }
-
     private static func font() -> CTFont? {
         let candidates = [("LoftyGoals", "otf"), ("LoftyGoals", "ttf")]
         for (name, ext) in candidates {
