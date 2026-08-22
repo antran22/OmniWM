@@ -1,7 +1,7 @@
 .PHONY: format format-check lint lint-fix build run release-check verify check check-tool-versions check-swiftformat-version check-swiftlint-version
 
 SWIFTFORMAT_VERSION = 0.62.1
-SWIFTLINT_VERSION = 0.65.0
+SWIFTLINT_VERSION = 0.65.1
 
 check-swiftformat-version:
 	@actual="$$(swiftformat --version 2>/dev/null || true)"; if [ "$$actual" != "$(SWIFTFORMAT_VERSION)" ]; then echo "error: SwiftFormat $(SWIFTFORMAT_VERSION) required; found $${actual:-missing}" >&2; exit 1; fi

@@ -152,8 +152,6 @@ final class WMController {
     }()
 
     @ObservationIgnored
-    private let hiddenBarController: HiddenBarController
-    @ObservationIgnored
     private lazy var commandPaletteController: CommandPaletteController = .init(motionPolicy: motionPolicy)
 
     @ObservationIgnored
@@ -237,7 +235,6 @@ final class WMController {
 
     init(
         settings: SettingsStore,
-        hiddenBarController: HiddenBarController? = nil,
         clipboardHistoryDirectory: URL = OmniWMStoragePaths.live.stateDirectory,
         diagnosticsDirectory: URL = OmniWMStoragePaths.live.diagnosticsDirectory,
         windowFocusOperations: WindowFocusOperations = .live,
@@ -248,7 +245,6 @@ final class WMController {
         self.workspaceBarIconResolver = workspaceBarIconResolver
             ?? WorkspaceBarIconResolver(settingsFileURL: settings.settingsFileURL)
         motionPolicy = MotionPolicy(animationsEnabled: settings.animationsEnabled)
-        self.hiddenBarController = hiddenBarController ?? HiddenBarController(settings: settings)
         self.clipboardHistoryDirectory = clipboardHistoryDirectory
         self.diagnosticsDirectory = diagnosticsDirectory
         traceCaptureCoordinator = RuntimeTraceCaptureCoordinator(diagnosticsDirectory: diagnosticsDirectory)
@@ -333,12 +329,6 @@ final class WMController {
                 self.focusPolicyEngine.endLease(owner: .nativeMenu)
             }
         }
-        self.hiddenBarController.onCursorWarp = { [weak self] point in
-            self?.mouseWarpHandler.noteProgrammaticCursorMove(to: point)
-        }
-        self.hiddenBarController.fallbackPlacementsProvider = { [weak self] in
-            self?.hiddenBarFallbackIconPlacements() ?? []
-        }
     }
 
     func applyPersistedSettings(_ settings: SettingsStore, startServices: Bool = true) {
@@ -405,7 +395,6 @@ final class WMController {
         // remaining live values explicitly so editor saves take effect without
         // an app relaunch.
         updateWorkspaceBarSettings()
-        updateHiddenBarSettings()
         _ = syncMouseWarpPolicy()
 
         if startServices {
@@ -522,7 +511,6 @@ final class WMController {
         layoutRefreshController.requestRelayout(reason: .monitorSettingsChanged)
         surfaceReconciler.noteWorldChanged()
         syncWorkspaceBarRevealMonitor()
-        hiddenBarController.dismissPanel()
     }
 
     func cleanupUIOnStop() {
@@ -536,60 +524,6 @@ final class WMController {
         } else {
             SleepPreventionManager.shared.allowSleep()
         }
-    }
-
-    func toggleHiddenBarPanel() {
-        hiddenBarController.togglePanel(placement: hiddenBarPanelPlacement())
-    }
-
-    private func hiddenBarPanelPlacement() -> HiddenBarPanelPlacement? {
-        let monitors = workspaceManager.monitors
-        guard let monitor = currentMouseLocation().monitorApproximation(in: monitors)
-            ?? monitors.first(where: \.isMain) ?? monitors.first
-        else { return nil }
-        let resolved = settings.resolvedBarSettings(for: monitor)
-        return HiddenBarPanelPlacement(
-            anchor: HiddenBarPanelController.panelAnchor(
-                monitor: monitor,
-                resolved: resolved,
-                barVisible: isWorkspaceBarVisible(on: monitor, resolved: resolved)
-            ),
-            visibleFrame: monitor.visibleFrame
-        )
-    }
-
-    private func hiddenBarFallbackIconPlacements() -> [HiddenBarFallbackIconPlacement] {
-        workspaceManager.monitors.map { monitor in
-            let resolved = settings.resolvedBarSettings(for: monitor)
-            return HiddenBarFallbackIconPlacement(
-                monitorId: monitor.id,
-                frame: HiddenBarFallbackIconController.iconFrame(
-                    monitor: monitor,
-                    barVisible: isWorkspaceBarVisible(on: monitor, resolved: resolved),
-                    barFrame: workspaceBarManager.primaryBarFrame(on: monitor.id)
-                )
-            )
-        }
-    }
-
-    func setHiddenBarEnabled(_ enabled: Bool) {
-        hiddenBarController.setEnabled(enabled)
-    }
-
-    func updateHiddenBarSettings() {
-        hiddenBarController.applySettings()
-    }
-
-    var isHiddenBarHidingAvailable: Bool {
-        hiddenBarController.isHidingAvailable
-    }
-
-    func detectMenuBarApps() async -> [DetectedMenuBarApp] {
-        await hiddenBarController.detectMenuBarApps()
-    }
-
-    func hiddenBarDisplayName(for bundleID: String) -> String {
-        hiddenBarController.displayName(for: bundleID)
     }
 
     @discardableResult
@@ -608,7 +542,6 @@ final class WMController {
 
         layoutRefreshController.requestRelayout(reason: .monitorSettingsChanged)
         surfaceReconciler.noteWorldChanged()
-        hiddenBarController.dismissPanel()
         return true
     }
 
@@ -667,7 +600,6 @@ final class WMController {
         layoutRefreshController.requestRelayout(reason: .monitorSettingsChanged)
         surfaceReconciler.noteWorldChanged()
         syncWorkspaceBarRevealMonitor()
-        hiddenBarController.dismissPanel()
     }
 
     func updateWorkspaceBarIconOverride(bundleId: String, forceReload: Bool) {

@@ -14,7 +14,6 @@ final class StatusBarController: NSObject {
     private var menu: NSMenu?
     private var menus: [NSMenu] = []
 
-    private let hiddenBarController: HiddenBarController
     private let settings: SettingsStore
     private let cliManager: AppCLIManager?
     private let updateCoordinator: (any AppUpdateCoordinating)?
@@ -25,12 +24,10 @@ final class StatusBarController: NSObject {
     init(
         settings: SettingsStore,
         controller: WMController,
-        hiddenBarController: HiddenBarController,
         cliManager: AppCLIManager? = nil,
         updateCoordinator: (any AppUpdateCoordinating)? = nil,
         statusItemDefaults: UserDefaults = .standard
     ) {
-        self.hiddenBarController = hiddenBarController
         self.settings = settings
         self.cliManager = cliManager
         self.updateCoordinator = updateCoordinator
@@ -75,43 +72,11 @@ final class StatusBarController: NSObject {
         menuModel = model
         installHostedMenu(model: model, motionPolicy: controller.motionPolicy)
 
-        hiddenBarController.bind(omniButton: button, statusItem: ownedStatusItem)
-        hiddenBarController.onFallbackIconClick = { [weak self] event, anchor in
-            self?.routeClick(event: event, anchor: anchor)
-        }
-        hiddenBarController.setup()
         refreshWorkspaces()
     }
 
-    enum StatusItemClickRoute {
-        case hiddenIconsBar
-        case menu
-    }
-
-    nonisolated static func clickRoute(isRightClick: Bool, optionHeld: Bool) -> StatusItemClickRoute {
-        isRightClick || optionHeld ? .hiddenIconsBar : .menu
-    }
-
     @objc private func handleClick(_ button: NSStatusBarButton) {
-        if let event = NSApp.currentEvent {
-            routeClick(event: event, anchor: button)
-        } else {
-            hiddenBarController.dismissPanel()
-            showMenu(from: button)
-        }
-    }
-
-    private func routeClick(event: NSEvent, anchor: NSView) {
-        switch Self.clickRoute(
-            isRightClick: event.type == .rightMouseUp,
-            optionHeld: event.modifierFlags.contains(.option)
-        ) {
-        case .hiddenIconsBar:
-            controller?.toggleHiddenBarPanel()
-        case .menu:
-            hiddenBarController.dismissPanel()
-            showMenu(from: anchor)
-        }
+        showMenu(from: button)
     }
 
     private func installHostedMenu(model: StatusMenuModel, motionPolicy: MotionPolicy) {
@@ -281,7 +246,6 @@ final class StatusBarController: NSObject {
     }
 
     private func cleanupOwnedStatusItems() {
-        hiddenBarController.cleanup()
         if let item = statusItem {
             NSStatusBar.system.removeStatusItem(item)
             statusItem = nil

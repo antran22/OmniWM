@@ -27,7 +27,7 @@ final class IPCProtocolEnvelopeTests: XCTestCase {
     }
 
     func testEnvelopeDecodesVersionWhenCommandNameIsUnknown() throws {
-        let data = requestLine(version: 6, kind: "command", payload: #"{"name":"toggle-hidden-bar"}"#)
+        let data = requestLine(version: 6, kind: "command", payload: #"{"name":"unknown-command-that-does-not-exist"}"#)
         XCTAssertThrowsError(try IPCWire.decodeRequest(from: data))
         let envelope = try XCTUnwrap(IPCWire.decodeRequestEnvelope(from: data))
         XCTAssertEqual(envelope.version, 6)
@@ -42,7 +42,7 @@ final class IPCProtocolEnvelopeTests: XCTestCase {
 
     func testMismatchResponseReturnsProtocolMismatchWithVersionResult() async throws {
         let bridge = makeBridge()
-        let data = requestLine(version: 6, kind: "command", payload: #"{"name":"toggle-hidden-bar"}"#)
+        let data = requestLine(version: 6, kind: "command", payload: #"{"name":"unknown-command-that-does-not-exist"}"#)
         let envelope = try XCTUnwrap(IPCWire.decodeRequestEnvelope(from: data))
 
         let response = await bridge.mismatchResponse(for: envelope)
@@ -66,7 +66,12 @@ final class IPCProtocolEnvelopeTests: XCTestCase {
 
     func testMismatchResponseRequiresAuthorization() async throws {
         let bridge = makeBridge()
-        let data = requestLine(version: 6, kind: "command", payload: #"{"name":"toggle-hidden-bar"}"#, token: "wrong")
+        let data = requestLine(
+            version: 6,
+            kind: "command",
+            payload: #"{"name":"unknown-command-that-does-not-exist"}"#,
+            token: "wrong"
+        )
         let envelope = try XCTUnwrap(IPCWire.decodeRequestEnvelope(from: data))
 
         let response = await bridge.mismatchResponse(for: envelope)

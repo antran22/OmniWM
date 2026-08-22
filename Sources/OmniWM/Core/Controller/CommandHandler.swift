@@ -231,8 +231,6 @@ final class CommandHandler {
             controller.openMenuAnywhere()
         case .toggleWorkspaceBarVisibility:
             controller.toggleWorkspaceBarVisibility()
-        case .toggleHiddenBarPanel:
-            controller.toggleHiddenBarPanel()
         case .toggleWorkspaceLayout:
             toggleWorkspaceLayout()
         case .toggleOverview:

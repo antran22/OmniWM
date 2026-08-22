@@ -18,8 +18,7 @@ final class StatusMenuControlHelpTests: XCTestCase {
             "moveMouseToFocusedWindow",
             "focusFollowsWindowToMonitor",
             "moveCrossesMonitorAtEdge",
-            "mouseWarpEnabled",
-            "hiddenBarEnabled"
+            "mouseWarpEnabled"
         ]
 
         XCTAssertEqual(Set(identifiers), expectedIdentifiers)
@@ -47,8 +46,7 @@ final class StatusMenuControlHelpTests: XCTestCase {
             .moveMouseToFocusedWindow: .mouseToFocused,
             .focusFollowsWindowToMonitor: .followMonitor,
             .moveCrossesMonitorAtEdge: .moveEdge,
-            .mouseWarpEnabled: .mouseWarp,
-            .hiddenBarEnabled: .hiddenMenuIcons
+            .mouseWarpEnabled: .mouseWarp
         ]
 
         XCTAssertEqual(expectedPreviews.count, StatusMenuControl.allCases.count)
@@ -299,15 +297,6 @@ final class StatusMenuControlHelpTests: XCTestCase {
         fixture.model.menuDidClose()
 
         XCTAssertEqual(fixture.model.menuPresentationGeneration, 2)
-    }
-
-    func testHiddenBarTileInclusionMatchesControllerAvailability() {
-        let fixture = makeStatusMenuModelFixture()
-        defer { try? FileManager.default.removeItem(at: fixture.root) }
-
-        let hiddenBarTiles = fixture.model.toggleTiles.filter { $0.control == .hiddenBarEnabled }
-
-        XCTAssertEqual(hiddenBarTiles.count, fixture.controller.isHiddenBarHidingAvailable ? 1 : 0)
     }
 
     private struct StatusMenuModelFixture {
