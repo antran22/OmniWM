@@ -29,17 +29,17 @@ public enum IPCQuerySelectorName: String, Codable, CaseIterable, Equatable, Hash
     public var expectsValue: Bool {
         switch self {
         case .window,
-            .workspace,
-            .display,
-            .app,
-            .bundleId:
+             .workspace,
+             .display,
+             .app,
+             .bundleId:
             true
         case .focused,
-            .visible,
-            .floating,
-            .scratchpad,
-            .current,
-            .main:
+             .visible,
+             .floating,
+             .scratchpad,
+             .current,
+             .main:
             false
         }
     }
@@ -60,8 +60,8 @@ public enum IPCCommandArgumentKind: String, Codable, CaseIterable, Equatable, Se
         case .direction:
             "<left|right|up|down>"
         case .workspaceNumber,
-            .columnIndex,
-            .windowIndex:
+             .columnIndex,
+             .windowIndex:
             "<number>"
         case .layout:
             "<default|niri|dwindle>"
@@ -163,7 +163,8 @@ public struct IPCWorkspaceActionDescriptor: Codable, Equatable, Sendable {
     ) {
         self.actionWords = actionWords
         path = Self.makePath(
-            actionWords: actionWords, arguments: arguments, optionalFlags: optionalFlags)
+            actionWords: actionWords, arguments: arguments, optionalFlags: optionalFlags
+        )
         self.name = name
         self.summary = summary
         self.arguments = arguments
@@ -177,7 +178,7 @@ public struct IPCWorkspaceActionDescriptor: Codable, Equatable, Sendable {
     ) -> String {
         let parts =
             ["workspace"] + actionWords + arguments.map { "<\($0)>" }
-            + optionalFlags.map { "[\($0)]" }
+                + optionalFlags.map { "[\($0)]" }
         return parts.joined(separator: " ")
     }
 }
@@ -319,7 +320,7 @@ public enum IPCAutomationManifest {
         "is-visible",
         "is-app-hidden",
         "is-scratchpad",
-        "hidden-reason",
+        "hidden-reason"
     ]
 
     public static let workspaceFieldCatalog: [String] = [
@@ -333,7 +334,7 @@ public enum IPCAutomationManifest {
         "is-visible",
         "is-current",
         "window-counts",
-        "focused-window-id",
+        "focused-window-id"
     ]
 
     public static let displayFieldCatalog: [String] = [
@@ -350,7 +351,7 @@ public enum IPCAutomationManifest {
         "outer-gap-right",
         "outer-gap-top",
         "outer-gap-bottom",
-        "active-workspace",
+        "active-workspace"
     ]
 
     public static let queryDescriptors: [IPCQueryDescriptor] = [
@@ -380,16 +381,18 @@ public enum IPCAutomationManifest {
             selectors: [
                 .init(name: .window, summary: "Filter by a session-scoped opaque window id."),
                 .init(
-                    name: .workspace, summary: "Filter by workspace raw name, display name, or id."),
+                    name: .workspace, summary: "Filter by workspace raw name, display name, or id."
+                ),
                 .init(name: .display, summary: "Filter by display name or display id."),
                 .init(name: .focused, summary: "Only include the focused managed window."),
                 .init(
                     name: .visible,
-                    summary: "Only include windows on visible workspaces that are not hidden."),
+                    summary: "Only include windows on visible workspaces that are not hidden."
+                ),
                 .init(name: .floating, summary: "Only include floating managed windows."),
                 .init(name: .scratchpad, summary: "Only include the scratchpad window."),
                 .init(name: .app, summary: "Filter by application display name."),
-                .init(name: .bundleId, summary: "Filter by application bundle identifier."),
+                .init(name: .bundleId, summary: "Filter by application bundle identifier.")
             ],
             fields: windowFieldCatalog
         ),
@@ -398,15 +401,18 @@ public enum IPCAutomationManifest {
             summary: "Return configured workspaces with live occupancy and monitor assignment.",
             selectors: [
                 .init(
-                    name: .workspace, summary: "Filter by workspace raw name, display name, or id."),
+                    name: .workspace, summary: "Filter by workspace raw name, display name, or id."
+                ),
                 .init(name: .display, summary: "Filter by active monitor name or display id."),
                 .init(
                     name: .current,
-                    summary: "Only include the interaction monitor's active workspace."),
+                    summary: "Only include the interaction monitor's active workspace."
+                ),
                 .init(name: .visible, summary: "Only include visible workspaces."),
                 .init(
                     name: .focused,
-                    summary: "Only include the workspace containing the focused managed window."),
+                    summary: "Only include the workspace containing the focused managed window."
+                )
             ],
             fields: workspaceFieldCatalog
         ),
@@ -416,7 +422,7 @@ public enum IPCAutomationManifest {
             selectors: [
                 .init(name: .display, summary: "Filter by display name or display id."),
                 .init(name: .main, summary: "Only include the main display."),
-                .init(name: .current, summary: "Only include the interaction display."),
+                .init(name: .current, summary: "Only include the interaction display.")
             ],
             fields: displayFieldCatalog
         ),
@@ -443,7 +449,7 @@ public enum IPCAutomationManifest {
         IPCQueryDescriptor(
             name: .capabilities,
             summary: "Return protocol, command, query, selector, and subscription capabilities."
-        ),
+        )
     ]
 
     public static let commandDescriptors: [IPCCommandDescriptor] = [
@@ -494,26 +500,26 @@ public enum IPCAutomationManifest {
             ["focus-window", "down-or-top"],
             name: .focusWindowDownOrTop,
             summary:
-                "Focus the next window in the active Niri column or Dwindle group, wrapping to the top."
+            "Focus the next window in the active Niri column or Dwindle group, wrapping to the top."
         ),
         command(
             ["focus-window", "up-or-bottom"],
             name: .focusWindowUpOrBottom,
             summary:
-                "Focus the previous window in the active Niri column or Dwindle group, wrapping to the bottom."
+            "Focus the previous window in the active Niri column or Dwindle group, wrapping to the bottom."
         ),
         command(
             ["focus-window-or-workspace-down"],
             name: .focusWindowOrWorkspaceDown,
             summary:
-                "Focus down in the focused Niri column, or switch to the workspace below at the column edge.",
+            "Focus down in the focused Niri column, or switch to the workspace below at the column edge.",
             layoutCompatibility: .niri
         ),
         command(
             ["focus-window-or-workspace-up"],
             name: .focusWindowOrWorkspaceUp,
             summary:
-                "Focus up in the focused Niri column, or switch to the workspace above at the column edge.",
+            "Focus up in the focused Niri column, or switch to the workspace above at the column edge.",
             layoutCompatibility: .niri
         ),
         command(
@@ -557,40 +563,40 @@ public enum IPCAutomationManifest {
             ["move-window-down"],
             name: .moveWindowDown,
             summary:
-                "Reorder the focused window down by one without wrapping within its Niri column or Dwindle group."
+            "Reorder the focused window down by one without wrapping within its Niri column or Dwindle group."
         ),
         command(
             ["move-window-up"],
             name: .moveWindowUp,
             summary:
-                "Reorder the focused window up by one without wrapping within its Niri column or Dwindle group."
+            "Reorder the focused window up by one without wrapping within its Niri column or Dwindle group."
         ),
         command(
             ["move-window-down-or-to-workspace-down"],
             name: .moveWindowDownOrToWorkspaceDown,
             summary:
-                "Move the focused Niri window down, or to the workspace below at the column edge.",
+            "Move the focused Niri window down, or to the workspace below at the column edge.",
             layoutCompatibility: .niri
         ),
         command(
             ["move-window-up-or-to-workspace-up"],
             name: .moveWindowUpOrToWorkspaceUp,
             summary:
-                "Move the focused Niri window up, or to the workspace above at the column edge.",
+            "Move the focused Niri window up, or to the workspace above at the column edge.",
             layoutCompatibility: .niri
         ),
         command(
             ["consume-or-expel-window-left"],
             name: .consumeOrExpelWindowLeft,
             summary:
-                "Consume the focused Niri window into the column to the left, or expel it left from its column.",
+            "Consume the focused Niri window into the column to the left, or expel it left from its column.",
             layoutCompatibility: .niri
         ),
         command(
             ["consume-or-expel-window-right"],
             name: .consumeOrExpelWindowRight,
             summary:
-                "Consume the focused Niri window into the column to the right, or expel it right from its column.",
+            "Consume the focused Niri window into the column to the right, or expel it right from its column.",
             layoutCompatibility: .niri
         ),
         command(
@@ -603,7 +609,7 @@ public enum IPCAutomationManifest {
             ["expel-window-from-column"],
             name: .expelWindowFromColumn,
             summary:
-                "Expel the bottom window from the focused Niri column into a new column to the right.",
+            "Expel the bottom window from the focused Niri column into a new column to the right.",
             layoutCompatibility: .niri
         ),
         command(
@@ -653,7 +659,7 @@ public enum IPCAutomationManifest {
             ["move-to-workspace", "on-monitor"],
             name: .moveToWorkspaceOnMonitor,
             summary:
-                "Move the focused window to a workspace already assigned to the requested adjacent monitor.",
+            "Move the focused window to a workspace already assigned to the requested adjacent monitor.",
             arguments: [workspaceNumberArgument, directionArgument]
         ),
         command(
@@ -681,7 +687,7 @@ public enum IPCAutomationManifest {
             ["move-column"],
             name: .moveColumn,
             summary:
-                "Move a Niri column horizontally or a complete Dwindle tile/group without monitor fallback.",
+            "Move a Niri column horizontally or a complete Dwindle tile/group without monitor fallback.",
             arguments: [directionArgument]
         ),
         command(
@@ -809,7 +815,8 @@ public enum IPCAutomationManifest {
         ),
         command(
             ["balance-sizes"], name: .balanceSizes,
-            summary: "Balance layout sizes in the active workspace."),
+            summary: "Balance layout sizes in the active workspace."
+        ),
         command(
             ["move-to-root"],
             name: .moveToRoot,
@@ -857,7 +864,8 @@ public enum IPCAutomationManifest {
         ),
         command(
             ["open-command-palette"], name: .openCommandPalette,
-            summary: "Toggle the command palette."),
+            summary: "Toggle the command palette."
+        ),
         command(
             ["raise-all-floating-windows"],
             name: .raiseAllFloatingWindows,
@@ -880,18 +888,17 @@ public enum IPCAutomationManifest {
         ),
         command(
             ["scratchpad", "toggle"], name: .scratchpadToggle,
-            summary: "Show or hide the scratchpad window."),
+            summary: "Show or hide the scratchpad window."
+        ),
         command(
             ["open-menu-anywhere"], name: .openMenuAnywhere,
-            summary: "Open the menu surface anywhere."),
+            summary: "Open the menu surface anywhere."
+        ),
         command(
             ["toggle-workspace-bar"],
             name: .toggleWorkspaceBar,
             summary: "Toggle runtime workspace bar visibility."
         ),
-        command(
-            ["hidden-bar", "panel"], name: .hiddenBarPanel,
-            summary: "Toggle the hidden-bar items panel."),
         command(
             ["toggle-workspace-layout"],
             name: .toggleWorkspaceLayout,
@@ -905,17 +912,20 @@ public enum IPCAutomationManifest {
         ),
         command(
             ["toggle-fullscreen"], name: .toggleFullscreen,
-            summary: "Toggle OmniWM-managed fullscreen."),
+            summary: "Toggle OmniWM-managed fullscreen."
+        ),
         command(
             ["toggle-native-fullscreen"],
             name: .toggleNativeFullscreen,
             summary: "Toggle native macOS fullscreen."
         ),
         command(
-            ["toggle-overview"], name: .toggleOverview, summary: "Toggle the overview surface."),
+            ["toggle-overview"], name: .toggleOverview, summary: "Toggle the overview surface."
+        ),
         command(
             ["toggle-system-stats"], name: .toggleSystemStats,
-            summary: "Toggle the system stats popup."),
+            summary: "Toggle the system stats popup."
+        )
     ]
 
     public static let workspaceActionDescriptors: [IPCWorkspaceActionDescriptor] = [
@@ -923,17 +933,17 @@ public enum IPCAutomationManifest {
             actionWords: ["focus-name"],
             name: .focusName,
             summary:
-                "Focus a workspace by raw workspace ID or unambiguous configured display name.",
+            "Focus a workspace by raw workspace ID or unambiguous configured display name.",
             arguments: ["name"]
         ),
         .init(
             actionWords: ["move-to-monitor"],
             name: .moveToMonitor,
             summary:
-                "Move a workspace to an adjacent monitor; --force temporarily overrides its configured assignment.",
+            "Move a workspace to an adjacent monitor; --force temporarily overrides its configured assignment.",
             arguments: ["workspace", "left|right|up|down"],
             optionalFlags: ["--force"]
-        ),
+        )
     ]
 
     public static let windowActionDescriptors: [IPCWindowActionDescriptor] = [
@@ -954,7 +964,7 @@ public enum IPCAutomationManifest {
             name: .summonRight,
             summary: "Summon a managed window to the right of the focused window.",
             arguments: ["opaque-id"]
-        ),
+        )
     ]
 
     public static let ruleDefinitionOptionDescriptors: [IPCRuleActionOptionDescriptor] = [
@@ -1001,7 +1011,7 @@ public enum IPCAutomationManifest {
         .init(
             flag: "--initial-container-primary-span",
             summary:
-                "Set the initial Niri container primary-span proportion for resizable windows (0.05 through 1.0).",
+            "Set the initial Niri container primary-span proportion for resizable windows (0.05 through 1.0).",
             valuePlaceholder: "<proportion>"
         ),
         .init(
@@ -1013,7 +1023,7 @@ public enum IPCAutomationManifest {
             flag: "--min-height",
             summary: "Set the minimum floating height in points.",
             valuePlaceholder: "<points>"
-        ),
+        )
     ]
 
     public static let ruleActionDescriptors: [IPCRuleActionDescriptor] = [
@@ -1046,7 +1056,7 @@ public enum IPCAutomationManifest {
             path: "rule apply [--focused|--window <opaque-id>|--pid <pid>]",
             name: .apply,
             summary:
-                "Reapply the current rule set to a focused window, explicit window id, or process.",
+            "Reapply the current rule set to a focused window, explicit window id, or process.",
             options: [
                 .init(
                     flag: "--focused",
@@ -1064,9 +1074,9 @@ public enum IPCAutomationManifest {
                     summary: "Reapply rules to all managed windows for a process id.",
                     valuePlaceholder: "<pid>",
                     exclusiveGroup: "target"
-                ),
+                )
             ]
-        ),
+        )
     ]
 
     public static let subscriptionDescriptors: [IPCSubscriptionDescriptor] = [
@@ -1102,7 +1112,7 @@ public enum IPCAutomationManifest {
             channel: .layoutChanged,
             summary: "Workspace layout updates.",
             resultKind: .workspaces
-        ),
+        )
     ]
 
     public static func queryDescriptor(for name: IPCQueryName) -> IPCQueryDescriptor? {
@@ -1113,13 +1123,11 @@ public enum IPCAutomationManifest {
         commandDescriptors.first { $0.name == name }
     }
 
-    public static func ruleActionDescriptor(for name: IPCRuleActionName) -> IPCRuleActionDescriptor?
-    {
+    public static func ruleActionDescriptor(for name: IPCRuleActionName) -> IPCRuleActionDescriptor? {
         ruleActionDescriptors.first { $0.name == name }
     }
 
-    public static func commandDescriptors(matching commandWords: [String]) -> [IPCCommandDescriptor]
-    {
+    public static func commandDescriptors(matching commandWords: [String]) -> [IPCCommandDescriptor] {
         commandDescriptors
             .sorted {
                 if $0.commandWords.count != $1.commandWords.count {

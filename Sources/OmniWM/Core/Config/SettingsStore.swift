@@ -483,18 +483,6 @@ final class SettingsStore {
         didSet { scheduleSave() }
     }
 
-    var hiddenBarEnabled = SettingsStore.defaultExport.hiddenBarEnabled {
-        didSet { scheduleSave() }
-    }
-
-    var hiddenBarHiddenBundleIDs = SettingsStore.defaultExport.hiddenBarHiddenBundleIDs {
-        didSet { scheduleSave() }
-    }
-
-    var hiddenBarRehideIntervalSeconds = SettingsStore.defaultExport.hiddenBarRehideIntervalSeconds {
-        didSet { scheduleSave() }
-    }
-
     var commandPaletteLastMode = RuntimeStateStore.defaultCommandPaletteLastMode {
         didSet { runtimeState.commandPaletteLastMode = commandPaletteLastMode }
     }
@@ -677,9 +665,6 @@ final class SettingsStore {
             statusBarShowWorkspaceName: statusBarShowWorkspaceName,
             statusBarShowAppNames: statusBarShowAppNames,
             statusBarUseWorkspaceId: statusBarUseWorkspaceId,
-            hiddenBarEnabled: hiddenBarEnabled,
-            hiddenBarHiddenBundleIDs: hiddenBarHiddenBundleIDs,
-            hiddenBarRehideIntervalSeconds: hiddenBarRehideIntervalSeconds,
             animationsEnabled: animationsEnabled,
             clipboardHistoryEnabled: clipboardHistoryEnabled,
             clipboardMaxItems: clipboardMaxItems,
@@ -817,11 +802,6 @@ final class SettingsStore {
         statusBarShowWorkspaceName = export.statusBarShowWorkspaceName
         statusBarShowAppNames = export.statusBarShowAppNames
         statusBarUseWorkspaceId = export.statusBarUseWorkspaceId
-        hiddenBarEnabled = export.hiddenBarEnabled
-        hiddenBarHiddenBundleIDs = HiddenBarSettingsPolicy.normalizedBundleIDs(export.hiddenBarHiddenBundleIDs)
-        hiddenBarRehideIntervalSeconds = SettingsStore.validatedHiddenBarRehideIntervalSeconds(
-            export.hiddenBarRehideIntervalSeconds
-        )
         animationsEnabled = export.animationsEnabled
         clipboardHistoryEnabled = export.clipboardHistoryEnabled
         clipboardMaxItems = export.clipboardMaxItems
@@ -1273,10 +1253,5 @@ final class SettingsStore {
             normalized[candidate.bundleID] = candidate.value
         }
         return normalized
-    }
-
-    static func validatedHiddenBarRehideIntervalSeconds(_ value: Double) -> Double {
-        guard value.isFinite else { return defaultExport.hiddenBarRehideIntervalSeconds }
-        return min(max(value, 2), 30)
     }
 }

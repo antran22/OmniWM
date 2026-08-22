@@ -202,8 +202,6 @@ final class IPCCommandRouter {
             return controller.commandHandler.performCommand(.toggleSystemStats)
         case .toggleWorkspaceBar:
             return controller.commandHandler.performCommand(.toggleWorkspaceBarVisibility)
-        case .hiddenBarPanel:
-            return controller.commandHandler.performCommand(.toggleHiddenBarPanel)
         case .toggleFocusedWindowFloating:
             return toggleFocusedWindowFloating()
         case .scratchpadAssign:

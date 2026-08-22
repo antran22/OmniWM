@@ -888,13 +888,6 @@ enum ActionCatalog {
                 keywords: ["workspace bar", "bar"]
             ),
             action(
-                id: "toggleHiddenBarPanel",
-                command: .toggleHiddenBarPanel,
-                category: .focus,
-                binding: .unassigned,
-                keywords: ["hidden bar", "icons", "menu bar"]
-            ),
-            action(
                 id: "toggleWorkspaceLayout",
                 command: .toggleWorkspaceLayout,
                 category: .layout,
@@ -1031,7 +1024,6 @@ enum ActionCatalog {
              .toggleScratchpadWindow,
              .openMenuAnywhere,
              .toggleWorkspaceBarVisibility,
-             .toggleHiddenBarPanel,
              .toggleWorkspaceLayout,
              .toggleOverview,
              .toggleSystemStats:
@@ -1120,7 +1112,6 @@ enum ActionCatalog {
         case .toggleScratchpadWindow: "Toggle Scratchpad Window"
         case .openMenuAnywhere: "Open Menu Anywhere"
         case .toggleWorkspaceBarVisibility: "Toggle Workspace Bar"
-        case .toggleHiddenBarPanel: "Toggle Hidden Icons Bar"
         case .toggleWorkspaceLayout: "Toggle Workspace Layout"
         case .toggleOverview: "Toggle Overview"
         case .toggleSystemStats: "Toggle System Stats"
@@ -1283,8 +1274,6 @@ enum ActionCatalog {
             .toggleSystemStats
         case .toggleWorkspaceBarVisibility:
             .toggleWorkspaceBar
-        case .toggleHiddenBarPanel:
-            .hiddenBarPanel
         case .toggleFocusedWindowFloating:
             .toggleFocusedWindowFloating
         case .assignFocusedWindowToScratchpad:

@@ -17,13 +17,12 @@ let package = Package(
         .executable(
             name: "omniwmctl",
             targets: ["OmniWMCtl"]
-        ),
+        )
     ],
     dependencies: [
         .package(url: "https://github.com/mattt/swift-toml.git", from: "2.0.0")
     ],
     targets: [
-
         .target(
             name: "OmniWMIPC",
             path: "Sources/OmniWMIPC",
@@ -32,27 +31,22 @@ let package = Package(
             ]
         ),
         .target(
-            name: "OmniWMMenuBarAssertion",
-            path: "Sources/OmniWMMenuBarAssertion"
-        ),
-        .target(
             name: "OmniWM",
             dependencies: [
                 "OmniWMIPC",
-                "OmniWMMenuBarAssertion",
-                .product(name: "TOML", package: "swift-toml"),
+                .product(name: "TOML", package: "swift-toml")
             ],
             path: "Sources/OmniWM",
             resources: [
                 .process("Resources"),
-                .copy("Core/IssueReporter/Prompts"),
+                .copy("Core/IssueReporter/Prompts")
             ],
             swiftSettings: [
                 .swiftLanguageMode(.v6),
                 .interoperabilityMode(.C),
                 .unsafeFlags([
-                    "-Xfrontend", "-disable-autolink-framework", "-Xfrontend", "FoundationModels",
-                ]),
+                    "-Xfrontend", "-disable-autolink-framework", "-Xfrontend", "FoundationModels"
+                ])
             ],
             linkerSettings: [
                 .linkedFramework("AppKit"),
@@ -62,7 +56,7 @@ let package = Package(
                 .linkedFramework("MetalKit"),
                 .linkedFramework("QuartzCore"),
                 .linkedLibrary("z"),
-                .unsafeFlags(["-F/System/Library/PrivateFrameworks", "-framework", "SkyLight"]),
+                .unsafeFlags(["-F/System/Library/PrivateFrameworks", "-framework", "SkyLight"])
             ]
         ),
         .executableTarget(
@@ -91,6 +85,6 @@ let package = Package(
             swiftSettings: [
                 .swiftLanguageMode(.v6)
             ]
-        ),
+        )
     ]
 )

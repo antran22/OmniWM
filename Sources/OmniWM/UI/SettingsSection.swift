@@ -13,7 +13,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
     case overview
     case borders
     case bar
-    case hiddenBar
     case hotkeys
     case mouseTrackpad
     case reportIssue
@@ -33,7 +32,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .overview: "Overview"
         case .borders: "Borders"
         case .bar: "Workspace Bar"
-        case .hiddenBar: "Hidden Bar"
         case .hotkeys: "Hotkeys"
         case .mouseTrackpad: "Mouse & Trackpad"
         case .reportIssue: "Report an Issue"
@@ -51,7 +49,6 @@ enum SettingsSection: String, CaseIterable, Identifiable {
         case .overview: "rectangle.grid.2x2"
         case .borders: "square.dashed"
         case .bar: "menubar.rectangle"
-        case .hiddenBar: "eye.slash"
         case .hotkeys: "keyboard"
         case .mouseTrackpad: "computermouse"
         case .reportIssue: "ladybug"
@@ -77,7 +74,7 @@ enum SettingsSectionGroup: String, CaseIterable, Identifiable {
         case .layouts:
             [.niri, .dwindle, .monitors]
         case .workspace:
-            [.workspaces, .overview, .borders, .bar, .hiddenBar]
+            [.workspaces, .overview, .borders, .bar]
         case .input:
             [.hotkeys, .mouseTrackpad]
         case .help:

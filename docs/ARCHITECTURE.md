@@ -125,7 +125,6 @@ OmniWM has a single third-party Swift package and otherwise builds on system fra
 - **`swift-toml`** — the only third-party package; used exclusively by `Core/Config/SettingsTOMLCodec.swift` to read/write `settings.toml`. The import is deliberately confined to that one file so the dependency stays swappable.
 - **System frameworks**: AppKit, ApplicationServices, Carbon, QuartzCore, ScreenCaptureKit, IOKit.pwr_mgt, os.
 - **SkyLight**: a private Apple framework for low-latency window-server access, linked via `-framework SkyLight` and additionally `dlopen`/`dlsym`-loaded for SLS* symbols.
-- **MenuBarClientCore**: a private Apple framework dynamically loaded for macOS 27 Hidden Bar concealment; all Objective-C declarations and exception handling stay in the `OmniWMMenuBarAssertion` target.
 
 ### Building & Running
 
@@ -139,7 +138,7 @@ make verify                  # Full gate run before any commit lands
 ./Scripts/package-app.sh release true   # Checks, build, sign, notarize
 ```
 
-Use `make run` for normal development launches. It opens the packaged Debug app through LaunchServices, preserving the bundle identity and native status item. `swift run OmniWM` starts an unbundled executable; Hidden Bar therefore presents a separate fallback icon while concealment is active.
+Use `make run` for normal development launches. It opens the packaged Debug app through LaunchServices, preserving the bundle identity and native status item. `swift run OmniWM` starts an unbundled executable with the same behavior.
 
 ---
 
@@ -185,14 +184,13 @@ snapshot are outside scope.
 1. **`OmniWMStoragePaths.live`** — resolves on-disk locations.
 2. **`RuntimeStateStore`** — JSON store for non-settings runtime state (`runtime-state.json`).
 3. **`SettingsStore`** — `@MainActor @Observable`, loaded from `~/.config/omniwm/settings.toml`. `UserDefaults` is not used for settings; TOML is the single source of truth.
-4. **`HiddenBarController`** — per-app menu-bar concealment (assessment-mode assertion, hidden-icons panel).
-5. **`WMController`** — central coordinator (see [4.1](#41-wmcontroller--the-coordinator)); passed the clipboard-history directory.
+4. **`WMController`** — central coordinator (see [4.1](#41-wmcontroller--the-coordinator)); passed the clipboard-history directory.
 6. **`AppCLIManager`** and **`UpdateCoordinator`** — CLI exposure plus GitHub release polling/popup.
 7. **`StatusBarController`** — menu-bar UI and manual update checks.
 8. **`IPCServer`** — started only if `ipcEnabled` is set.
 9. **Automatic update checks** — started last, only after bootstrap succeeds.
 
-`applicationWillTerminate` tears down the status bar and Hidden Bar assessment assertion, stops window-management
+`applicationWillTerminate` tears down the status bar, stops window-management
 services, flushes the window-restore catalog, settings, and runtime state, then stops the IPC server.
 
 ### Service Startup
@@ -813,7 +811,6 @@ The per-frame **display link** is owned by `LayoutRefreshController` (not by `An
 | **Command Palette** | `UI/CommandPalette/CommandPaletteController.swift` | Fuzzy search over windows, commands, and clipboard history. |
 | **Menu Anywhere** | `UI/MenuAnywhere/MenuAnywhereController.swift` | Pops the frontmost app's menu bar as a native `NSMenu` at the cursor, via `MenuExtractor` (ObjC runtime AX-tree walk). |
 | **Workspace Bar** | `UI/WorkspaceBar/WorkspaceBarManager.swift` | Per-monitor workspace bars — now **driven by `SurfaceReconciler`** via `apply([DesiredBarSurface])`, not self-polling. |
-| **Hidden Bar** | `UI/HiddenBar/HiddenBarController.swift` | Per-app menu-bar concealment coordinated through an isolated assessment-mode assertion, AX item discovery and icon capture, and a hidden-items panel. Unbundled launches use a separate fallback app icon. |
 | **Status Bar** | `UI/StatusBar/StatusBarController.swift` | Menu-bar icon, settings access, manual update checks. |
 | **Scratchpad** | `Core/Workspace/WorkspaceManager.swift` | Single transient window (`scratchpadToken` on `WorldStore`); show/hide coordinated by `WMController`. |
 | **Monitors** | `Core/Monitor/` | Display detection (`Monitor.current()`), UUID-first durable identity (`OutputId`), and `MonitorRestoreAssignments` (re-maps saved per-monitor workspaces by unique display UUID, then uses runtime ID/name only for UUID-less displays before geometry/name best-match). Duplicate live UUID claims fail closed to session-only runtime identity. Orientation reported over IPC is the **effective** orientation (`settings.effectiveOrientation` — override or auto). |

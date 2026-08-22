@@ -282,7 +282,6 @@ public enum IPCCommandName: String, Codable, CaseIterable, Equatable, Sendable {
     case toggleOverview = "toggle-overview"
     case toggleSystemStats = "toggle-system-stats"
     case toggleWorkspaceBar = "toggle-workspace-bar"
-    case hiddenBarPanel = "hidden-bar-panel"
     case toggleFocusedWindowFloating = "toggle-focused-window-floating"
     case scratchpadAssign = "scratchpad-assign"
     case scratchpadToggle = "scratchpad-toggle"
@@ -414,7 +413,6 @@ public enum IPCCommandRequest: Equatable, Sendable {
     case toggleOverview
     case toggleSystemStats
     case toggleWorkspaceBar
-    case hiddenBarPanel
     case toggleFocusedWindowFloating
     case scratchpadAssign
     case scratchpadToggle
@@ -576,8 +574,6 @@ public enum IPCCommandRequest: Equatable, Sendable {
             .toggleSystemStats
         case .toggleWorkspaceBar:
             .toggleWorkspaceBar
-        case .hiddenBarPanel:
-            .hiddenBarPanel
         case .toggleFocusedWindowFloating:
             .toggleFocusedWindowFloating
         case .scratchpadAssign:
@@ -868,9 +864,6 @@ public enum IPCCommandRequest: Equatable, Sendable {
         case .toggleWorkspaceBar:
             try requireNoArguments()
             self = .toggleWorkspaceBar
-        case .hiddenBarPanel:
-            try requireNoArguments()
-            self = .hiddenBarPanel
         case .toggleFocusedWindowFloating:
             try requireNoArguments()
             self = .toggleFocusedWindowFloating
@@ -1110,8 +1103,6 @@ extension IPCCommandRequest: Codable {
             self = .toggleSystemStats
         case .toggleWorkspaceBar:
             self = .toggleWorkspaceBar
-        case .hiddenBarPanel:
-            self = .hiddenBarPanel
         case .toggleFocusedWindowFloating:
             self = .toggleFocusedWindowFloating
         case .scratchpadAssign:
@@ -1287,8 +1278,6 @@ extension IPCCommandRequest: Codable {
         case .toggleSystemStats:
             break
         case .toggleWorkspaceBar:
-            break
-        case .hiddenBarPanel:
             break
         case .toggleFocusedWindowFloating:
             break

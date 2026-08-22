@@ -112,7 +112,6 @@ enum HotkeyCommand: Codable, Equatable, Hashable {
     case openMenuAnywhere
 
     case toggleWorkspaceBarVisibility
-    case toggleHiddenBarPanel
     case toggleWorkspaceLayout
     case toggleOverview
     case toggleSystemStats

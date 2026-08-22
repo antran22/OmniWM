@@ -24,11 +24,11 @@ final class FoundationModelsIssueEngine: IssueRewriting {
             instructions = IssueTemplate.rewriteInstructions
         } else {
             instructions = """
-                \(IssueTemplate.rewriteInstructions)
+            \(IssueTemplate.rewriteInstructions)
 
-                \(IssueTemplate.hotkeyContextPreamble)
-                \(hotkeyContext)
-                """
+            \(IssueTemplate.hotkeyContextPreamble)
+            \(hotkeyContext)
+            """
         }
         let session = LanguageModelSession {
             instructions
@@ -80,11 +80,12 @@ private struct GeneratedIssue {
     @Guide(description: "What the user expected to happen, or 'Not provided'")
     var expectedBehavior: String
     @Guide(
-        description: "What actually happened and how it deviates from expected, or 'Not provided'")
+        description: "What actually happened and how it deviates from expected, or 'Not provided'"
+    )
     var actualBehavior: String
     @Guide(
         description:
-            "Other context the user gave: layout, monitors, app/window, hotkey+command, or 'Not provided'"
+        "Other context the user gave: layout, monitors, app/window, hotkey+command, or 'Not provided'"
     )
     var additionalContext: String
 }

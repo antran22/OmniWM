@@ -15,7 +15,6 @@ enum StatusMenuControlPreview: Equatable {
     case followMonitor
     case moveEdge
     case mouseWarp
-    case hiddenMenuIcons
 }
 
 enum StatusMenuControl: String, CaseIterable, Identifiable {
@@ -28,7 +27,6 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
     case focusFollowsWindowToMonitor
     case moveCrossesMonitorAtEdge
     case mouseWarpEnabled
-    case hiddenBarEnabled
 
     var id: String {
         rawValue
@@ -54,8 +52,6 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "macwindow.on.rectangle"
         case .mouseWarpEnabled:
             "arrow.left.arrow.right"
-        case .hiddenBarEnabled:
-            "eye.slash"
         }
     }
 
@@ -79,8 +75,6 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Move Edge"
         case .mouseWarpEnabled:
             "Mouse Warp"
-        case .hiddenBarEnabled:
-            "Hide Menu Icons"
         }
     }
 
@@ -104,8 +98,6 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "Move Window Across Monitor at Edge"
         case .mouseWarpEnabled:
             "Mouse Warp"
-        case .hiddenBarEnabled:
-            "Hide Menu Bar Icons"
         }
     }
 
@@ -129,8 +121,6 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             "At a workspace edge, Move Window sends the focused window left, right, up, or down to the adjacent routed display and follows it."
         case .mouseWarpEnabled:
             "Moves the pointer across matching display edges using OmniWM’s Routing Arrangement. Available only with multiple displays."
-        case .hiddenBarEnabled:
-            "Hides the menu-bar items selected in Settings. Right-click or Option-click OmniWM’s icon to reveal the hidden-icons bar."
         }
     }
 
@@ -154,8 +144,6 @@ enum StatusMenuControl: String, CaseIterable, Identifiable {
             .moveEdge
         case .mouseWarpEnabled:
             .mouseWarp
-        case .hiddenBarEnabled:
-            .hiddenMenuIcons
         }
     }
 }
@@ -230,10 +218,6 @@ final class StatusMenuModel {
         controller?.traceCaptureStatus.phase ?? .idle
     }
 
-    var canShowHiddenIcons: Bool {
-        settings.hiddenBarEnabled && controller?.isHiddenBarHidingAvailable == true
-    }
-
     func menuWillOpen() {
         menuPresentationGeneration += 1
         controller?.refreshDiagnosticsIssues()
@@ -247,7 +231,7 @@ final class StatusMenuModel {
     var toggleTiles: [ToggleTileSpec] {
         let settings = settings
         weak let controller = controller
-        var tiles: [ToggleTileSpec] = [
+        let tiles: [ToggleTileSpec] = [
             ToggleTileSpec(
                 control: .bordersEnabled,
                 isOn: Binding(
@@ -327,17 +311,6 @@ final class StatusMenuModel {
                 )
             )
         ]
-        if controller?.isHiddenBarHidingAvailable == true {
-            tiles.append(
-                ToggleTileSpec(
-                    control: .hiddenBarEnabled,
-                    isOn: Binding(
-                        get: { settings.hiddenBarEnabled },
-                        set: { controller?.setHiddenBarEnabled($0) }
-                    )
-                )
-            )
-        }
         return tiles
     }
 
@@ -349,11 +322,6 @@ final class StatusMenuModel {
             updateCoordinator: updateCoordinator,
             section: section
         )
-    }
-
-    func showHiddenIcons() {
-        guard canShowHiddenIcons else { return }
-        controller?.toggleHiddenBarPanel()
     }
 
     func openAppRules() {

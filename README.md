@@ -701,15 +701,6 @@ Workspace-bar icon overrides can also be configured in `settings.toml`. Quote bu
 
 `bundle-resource:` loads a named image packaged inside the selected app. The Settings picker discovers likely app-icon resources on demand; runtime-generated or downloaded Dock icons may not be available. Absolute paths are used as written, `~` expands to your home directory, and relative paths are resolved from the directory containing `settings.toml`. Overrides affect only the workspace bar. A valid override takes precedence over the app's standard icon; an unavailable or invalid image falls back to the standard icon, then the dashed placeholder when no app icon is available. OmniWM does not watch image files; use Replace to reload a file changed in place.
 
-#### Hidden Bar
-
-Conceal selected menu-bar icons and reach them from a panel:
-- Concealment requires macOS 27 or later; the rest of OmniWM continues to support macOS 26
-- Pick the apps to hide in `Settings > Hidden Bar`
-- Right-click (or Option-click) the OmniWM menu bar icon to open the Hidden Icons Bar; click an icon to reveal and use it
-- Revealed icons re-hide automatically after a configurable interval
-- An optional global hotkey is available and starts unassigned
-
 ### Tips
 
 - **Workspaces** - Create named workspaces in Settings to organize by project or context (You can use emojis 🥳)
@@ -764,7 +755,7 @@ Use the bundled Debug launch for day-to-day development:
 make run
 ```
 
-`make run` builds, packages, development-signs, and opens `dist/OmniWM.app` through LaunchServices. This is the canonical development launch because it gives OmniWM its normal app identity. OmniWM uses its native status bar item while Hidden Bar concealment is inactive. While concealment is active, it uses a separate fallback icon next to the workspace bar because macOS can conceal the app-owned status item with the other restricted items. This behavior applies to both bundled and raw `swift run OmniWM` launches and is not specific to Debug builds.
+`make run` builds, packages, development-signs, and opens `dist/OmniWM.app` through LaunchServices. This is the canonical development launch because it gives OmniWM its normal app identity. The bundled and raw `swift run OmniWM` launches behave the same way and are not specific to Debug builds.
 
 ## Related Forks
 
