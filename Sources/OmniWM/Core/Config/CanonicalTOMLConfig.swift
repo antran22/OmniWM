@@ -161,6 +161,7 @@ struct CanonicalTOMLConfig: Codable, Equatable {
         var backgroundOpacity: Double
         var xOffset: Double
         var yOffset: Double
+        var labelFontSize: Double
         var accentColor: Color?
         var textColor: Color?
 
@@ -867,6 +868,12 @@ extension CanonicalTOMLConfig.WorkspaceBar {
         )
         xOffset = try container.decode(Double.self, forKey: .xOffset, default: defaults.xOffset, recovering: recovering)
         yOffset = try container.decode(Double.self, forKey: .yOffset, default: defaults.yOffset, recovering: recovering)
+        labelFontSize = try container.decode(
+            Double.self,
+            forKey: .labelFontSize,
+            default: defaults.labelFontSize,
+            recovering: recovering
+        )
         do {
             accentColor = try container.decodeIfPresent(Color.self, forKey: .accentColor)
         } catch {
@@ -1120,6 +1127,7 @@ extension CanonicalTOMLConfig {
             backgroundOpacity: export.workspaceBarBackgroundOpacity,
             xOffset: export.workspaceBarXOffset,
             yOffset: export.workspaceBarYOffset,
+            labelFontSize: export.workspaceBarLabelFontSize,
             accentColor: export.workspaceBarAccentColor.map(WorkspaceBar.Color.init),
             textColor: export.workspaceBarTextColor.map(WorkspaceBar.Color.init)
         )
@@ -1221,6 +1229,7 @@ extension CanonicalTOMLConfig {
             workspaceBarBackgroundOpacity: workspaceBar.backgroundOpacity,
             workspaceBarXOffset: workspaceBar.xOffset,
             workspaceBarYOffset: workspaceBar.yOffset,
+            workspaceBarLabelFontSize: workspaceBar.labelFontSize,
             workspaceBarAccentColor: workspaceBar.accentColor?.settingsColor,
             workspaceBarTextColor: workspaceBar.textColor?.settingsColor,
             monitorBarSettings: monitorBarOverrides,

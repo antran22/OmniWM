@@ -688,7 +688,7 @@ A visual indicator showing your workspaces:
 - Click to switch workspaces or jump to that app
 - If dedupe option is on click the app icon to get a popup with list of all its windows to jump to
 - Marks macOS-hidden windows with an eye-slash badge; selecting a hidden window unhides its app and focuses that exact window
-- Configure position, height, and appearance in Settings
+- Configure position (top over/under the menu bar, or bottom), height, label font size, and appearance in Settings
 - Exclude individual apps or choose alternate app icons across all monitors in Settings
 
 Workspace-bar icon overrides can also be configured in `settings.toml`. Quote bundle IDs so TOML treats each dotted identifier as one key:

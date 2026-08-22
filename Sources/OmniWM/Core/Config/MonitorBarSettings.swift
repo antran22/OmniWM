@@ -24,6 +24,7 @@ struct MonitorBarSettings: MonitorSettingsType {
     var backgroundOpacity: Double?
     var xOffset: Double?
     var yOffset: Double?
+    var labelFontSize: Double?
 
     init(
         id: UUID = UUID(),
@@ -43,7 +44,8 @@ struct MonitorBarSettings: MonitorSettingsType {
         height: Double? = nil,
         backgroundOpacity: Double? = nil,
         xOffset: Double? = nil,
-        yOffset: Double? = nil
+        yOffset: Double? = nil,
+        labelFontSize: Double? = nil
     ) {
         self.id = id
         self.monitorName = monitorName
@@ -63,13 +65,14 @@ struct MonitorBarSettings: MonitorSettingsType {
         self.backgroundOpacity = backgroundOpacity
         self.xOffset = xOffset
         self.yOffset = yOffset
+        self.labelFontSize = labelFontSize
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, monitorName, monitorDisplayUUID, monitorDisplayId
         case enabled, showLabels, showFloatingWindows, deduplicateAppIcons
         case hideEmptyWorkspaces, reserveLayoutSpace, notchMode, notchActiveZoneWidth, position, windowLevel
-        case height, backgroundOpacity, xOffset, yOffset
+        case height, backgroundOpacity, xOffset, yOffset, labelFontSize
     }
 
     init(from decoder: Decoder) throws {
@@ -95,6 +98,7 @@ struct MonitorBarSettings: MonitorSettingsType {
         backgroundOpacity = try container.decodeIfPresent(Double.self, forKey: .backgroundOpacity)
         xOffset = try container.decodeIfPresent(Double.self, forKey: .xOffset)
         yOffset = try container.decodeIfPresent(Double.self, forKey: .yOffset)
+        labelFontSize = try container.decodeIfPresent(Double.self, forKey: .labelFontSize)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -122,6 +126,7 @@ struct MonitorBarSettings: MonitorSettingsType {
         try container.encodeIfPresent(backgroundOpacity, forKey: .backgroundOpacity)
         try container.encodeIfPresent(xOffset, forKey: .xOffset)
         try container.encodeIfPresent(yOffset, forKey: .yOffset)
+        try container.encodeIfPresent(labelFontSize, forKey: .labelFontSize)
     }
 }
 
@@ -142,6 +147,7 @@ struct ResolvedBarSettings {
     let backgroundOpacity: Double
     let xOffset: Double
     let yOffset: Double
+    let labelFontSize: Double
     let accentColor: SettingsColor?
     let textColor: SettingsColor?
 }

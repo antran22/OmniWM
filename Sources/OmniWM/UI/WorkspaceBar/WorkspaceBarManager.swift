@@ -39,6 +39,7 @@ enum WorkspaceBarWindowLevel: String, CaseIterable, Identifiable {
 enum WorkspaceBarPosition: String, CaseIterable, Identifiable {
     case overlappingMenuBar
     case belowMenuBar
+    case bottom
 
     var id: String {
         rawValue
@@ -48,6 +49,17 @@ enum WorkspaceBarPosition: String, CaseIterable, Identifiable {
         switch self {
         case .overlappingMenuBar: "Overlapping Menu Bar"
         case .belowMenuBar: "Below Menu Bar"
+        case .bottom: "Bottom"
+        }
+    }
+
+    var isTopPosition: Bool {
+        switch self {
+        case .overlappingMenuBar,
+             .belowMenuBar:
+            true
+        case .bottom:
+            false
         }
     }
 }
@@ -342,6 +354,7 @@ final class WorkspaceBarManager {
             showSystemStatsButton: current.showSystemStatsButton,
             backgroundOpacity: current.backgroundOpacity,
             barHeight: current.barHeight,
+            labelFontSize: current.labelFontSize,
             accentColor: resolved.accentColor,
             textColor: resolved.textColor
         )

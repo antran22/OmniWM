@@ -20,6 +20,7 @@ struct WorkspaceBarGeometry: Equatable {
     let menuBarHeight: CGFloat
     let barHeight: CGFloat
     let reservedTopInset: CGFloat
+    let reservedBottomInset: CGFloat
 
     static func resolve(
         monitor: Monitor,
@@ -30,13 +31,16 @@ struct WorkspaceBarGeometry: Equatable {
         let resolvedMenuBarHeight = menuBarHeight ?? self.menuBarHeight(for: monitor)
         let effectivePosition = effectivePosition(for: monitor, resolved: resolved)
         let barHeight = max(0, CGFloat(resolved.height))
-        let reservedTopInset = isVisible && resolved.reserveLayoutSpace ? barHeight : 0
+        let reserveSpace = isVisible && resolved.reserveLayoutSpace
+        let reservedTopInset = reserveSpace && effectivePosition.isTopPosition ? barHeight : 0
+        let reservedBottomInset = reserveSpace && effectivePosition == .bottom ? barHeight : 0
 
         return WorkspaceBarGeometry(
             effectivePosition: effectivePosition,
             menuBarHeight: resolvedMenuBarHeight,
             barHeight: barHeight,
-            reservedTopInset: reservedTopInset
+            reservedTopInset: reservedTopInset,
+            reservedBottomInset: reservedBottomInset
         )
     }
 
@@ -61,7 +65,7 @@ struct WorkspaceBarGeometry: Equatable {
         monitor: Monitor,
         resolved: ResolvedBarSettings
     ) -> WorkspaceBarSplitLayout? {
-        guard resolved.notchMode.isSplit else { return nil }
+        guard resolved.position.isTopPosition, resolved.notchMode.isSplit else { return nil }
 
         let frame = monitor.frame
         let virtualNotch = frame.midX ... frame.midX
@@ -113,13 +117,23 @@ struct WorkspaceBarGeometry: Equatable {
     }
 
     func originY(for monitor: Monitor) -> CGFloat {
-        effectivePosition == .belowMenuBar ? monitor.visibleFrame.maxY - barHeight : monitor.visibleFrame.maxY
+        switch effectivePosition {
+        case .belowMenuBar:
+            monitor.visibleFrame.maxY - barHeight
+        case .overlappingMenuBar:
+            monitor.visibleFrame.maxY
+        case .bottom:
+            monitor.visibleFrame.minY
+        }
     }
 
     static func effectivePosition(
         for monitor: Monitor,
         resolved: ResolvedBarSettings
     ) -> WorkspaceBarPosition {
+        guard resolved.position.isTopPosition else {
+            return resolved.position
+        }
         if monitor.hasNotch,
            resolved.notchMode == .moveBelowMenuBar,
            resolved.position == .overlappingMenuBar

@@ -80,6 +80,7 @@ struct SettingsExport: Equatable {
     var workspaceBarBackgroundOpacity: Double
     var workspaceBarXOffset: Double
     var workspaceBarYOffset: Double
+    var workspaceBarLabelFontSize: Double
     var workspaceBarAccentColor: SettingsColor?
     var workspaceBarTextColor: SettingsColor?
     var monitorBarSettings: [MonitorBarSettings]
@@ -190,6 +191,7 @@ extension SettingsExport {
             workspaceBarBackgroundOpacity: 0.1,
             workspaceBarXOffset: 0.0,
             workspaceBarYOffset: 0.0,
+            workspaceBarLabelFontSize: 12.0,
             workspaceBarAccentColor: nil,
             workspaceBarTextColor: nil,
             monitorBarSettings: [],
