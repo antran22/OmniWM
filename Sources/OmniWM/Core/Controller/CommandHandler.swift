@@ -67,6 +67,10 @@ final class CommandHandler {
             focusWindow(direction: direction)
         case .focusPrevious:
             focusPreviousInNiri()
+        case .cycleWindowsForward:
+            cycleWindows(forward: true)
+        case .cycleWindowsBackward:
+            cycleWindows(forward: false)
         case let .move(direction):
             let outcome = moveWindow(direction: direction)
             if outcome == .atWorkspaceEdge, controller.settings.moveCrossesMonitorAtEdge {
@@ -750,6 +754,91 @@ final class CommandHandler {
                 focusWindowUpOrBottomInNiri()
             }
         }
+    }
+
+    func cycleWindows(forward: Bool) {
+        guard let controller else { return }
+        guard let workspaceId = controller.activeWorkspace()?.id else { return }
+        switch currentLayoutType() {
+        case .dwindle:
+            cycleWindowsInDwindle(forward: forward, workspaceId: workspaceId)
+        case .niri,
+             .defaultLayout:
+            cycleWindowsInNiri(forward: forward, workspaceId: workspaceId)
+        }
+    }
+
+    private func cycleWindowsInNiri(forward: Bool, workspaceId: WorkspaceDescriptor.ID) {
+        guard let controller else { return }
+        guard let engine = controller.niriEngine else { return }
+        guard let monitor = controller.workspaceManager.monitor(for: workspaceId) else { return }
+
+        let allWindows = engine.columns(in: workspaceId).flatMap(\.windowNodes)
+        guard allWindows.count > 1 else { return }
+
+        var state = controller.workspaceManager.niriViewportState(for: workspaceId)
+        let currentId = state.selectedNodeId ?? allWindows.first?.id
+        guard let currentId,
+              let currentIndex = allWindows.firstIndex(where: { $0.id == currentId })
+        else { return }
+
+        let delta = forward ? 1 : -1
+        let nextIndex = (currentIndex + delta + allWindows.count) % allWindows.count
+        let target = allWindows[nextIndex]
+        state.selectedNodeId = target.id
+
+        let gap = controller.innerGap(for: monitor)
+        let workingFrame = controller.insetWorkingFrame(for: monitor)
+        let motion = controller.motionPolicy.snapshot()
+        let orientation = controller.settings.effectiveOrientation(for: monitor)
+
+        controller.workspaceManager.withEngineMutationScope {
+            engine.activateWindow(target.id, in: workspaceId)
+            engine.ensureSelectionVisible(
+                node: target,
+                in: workspaceId,
+                motion: motion,
+                state: &state,
+                workingFrame: workingFrame,
+                gaps: gap,
+                orientation: orientation
+            )
+        }
+
+        _ = controller.workspaceManager.applySessionPatch(
+            .init(
+                workspaceId: workspaceId,
+                viewportState: state,
+                rememberedFocusToken: nil,
+                plannedSeq: controller.workspaceManager.worldSeq
+            )
+        )
+        controller.niriLayoutHandler.focusSelectedWindowAndRequestRelayout(in: workspaceId)
+    }
+
+    private func cycleWindowsInDwindle(forward: Bool, workspaceId: WorkspaceDescriptor.ID) {
+        guard let controller else { return }
+        guard let engine = controller.dwindleEngine else { return }
+        guard let root = engine.root(for: workspaceId) else { return }
+
+        let allWindows = root.collectAllWindows()
+        guard allWindows.count > 1 else { return }
+
+        let currentToken = engine.activeToken(in: workspaceId) ?? allWindows.first
+        guard let currentToken,
+              let currentIndex = allWindows.firstIndex(of: currentToken)
+        else { return }
+
+        let delta = forward ? 1 : -1
+        let nextIndex = (currentIndex + delta + allWindows.count) % allWindows.count
+        let target = allWindows[nextIndex]
+
+        controller.dwindleLayoutHandler.activateWindow(
+            target,
+            in: workspaceId,
+            layoutRefresh: true,
+            focusAfterLayout: true
+        )
     }
 
     private func toggleFullscreen() {

@@ -147,6 +147,10 @@ final class IPCCommandRouter {
             return controller.commandHandler.performCommand(.cycleWindowSecondarySpanForward)
         case .cycleWindowSecondarySpanBackward:
             return controller.commandHandler.performCommand(.cycleWindowSecondarySpanBackward)
+        case .cycleWindowsForward:
+            return controller.commandHandler.performCommand(.cycleWindowsForward)
+        case .cycleWindowsBackward:
+            return controller.commandHandler.performCommand(.cycleWindowsBackward)
         case .toggleContainerFullPrimarySpan:
             return controller.commandHandler.performCommand(.toggleContainerFullPrimarySpan)
         case .expandContainerToAvailablePrimarySpan:
