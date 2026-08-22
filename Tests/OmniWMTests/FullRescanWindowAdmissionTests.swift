@@ -407,7 +407,7 @@ final class FullRescanWindowAdmissionTests: XCTestCase {
         assertProcessesUntrackedFullRescanCandidate(replacedSource)
     }
 
-    func testGhosttyIdentityRoundTripPreservesNiriAndRuntimeStateDuringFullRescan() async throws {
+    func testIdentityRoundTripPreservesNiriAndRuntimeStateDuringFullRescan() async throws {
         let controller = WindowAdmissionTestSupport.controller()
         let monitor = Monitor(
             id: .init(displayId: 468_560),
@@ -415,7 +415,7 @@ final class FullRescanWindowAdmissionTests: XCTestCase {
             frame: CGRect(x: 0, y: 0, width: 1_440, height: 900),
             visibleFrame: CGRect(x: 0, y: 0, width: 1_440, height: 860),
             hasNotch: false,
-            name: "Ghostty Identity Test"
+            name: "Identity Round Trip Test"
         )
         controller.workspaceManager.applyMonitorConfigurationChange([monitor])
         let workspaceId = try XCTUnwrap(
@@ -441,7 +441,7 @@ final class FullRescanWindowAdmissionTests: XCTestCase {
         )
         let originalNode = controller.workspaceManager.withEngineMutationScope(
             in: workspaceId,
-            label: "ghostty_identity_round_trip"
+            label: "identity_round_trip"
         ) {
             let node = engine.addWindow(token: restoredToken, to: workspaceId, afterSelection: nil)
             engine.activateWindow(node.id, in: workspaceId)
@@ -468,7 +468,7 @@ final class FullRescanWindowAdmissionTests: XCTestCase {
             SpaceTopology(
                 displays: [
                     .init(
-                        displayIdentifier: "ghostty-test-display",
+                        displayIdentifier: "identity-test-display",
                         spaceIds: [desktopSpaceId],
                         currentSpaceId: desktopSpaceId
                     )
@@ -494,7 +494,7 @@ final class FullRescanWindowAdmissionTests: XCTestCase {
             windowId: UInt32(transientToken.windowId),
             axRef: transientAXRef
         ) else {
-            return XCTFail("Expected the initial Ghostty identity change to commit synchronously")
+            return XCTFail("Expected the initial identity change to commit synchronously")
         }
         XCTAssertNil(controller.workspaceManager.entry(for: restoredToken))
         XCTAssertEqual(controller.workspaceManager.allEntries().map(\.token), [transientToken])
@@ -526,7 +526,7 @@ final class FullRescanWindowAdmissionTests: XCTestCase {
         )
         let gate = FullRescanManagedWindowRebindGate()
         defer { gate.release() }
-        let acknowledgementEntered = expectation(description: "Ghostty rebind acknowledgement entered")
+        let acknowledgementEntered = expectation(description: "Rebind acknowledgement entered")
         controller.hasStartedServices = true
         controller.axEventHandler.managedWindowIdentityRebindTargetIsAliveProvider = { $0 == pid }
         controller.axEventHandler.managedWindowIdentityRebindAcknowledgementProvider = { _, _ in
@@ -541,7 +541,7 @@ final class FullRescanWindowAdmissionTests: XCTestCase {
             windowId: UInt32(restoredToken.windowId),
             axRef: restoredAXRef
         ) else {
-            return XCTFail("Expected the restored Ghostty identity to wait for acknowledgement")
+            return XCTFail("Expected the restored identity to wait for acknowledgement")
         }
         var retryState = try XCTUnwrap(
             controller.axEventHandler.admissionRetryStateByWindowId[UInt32(restoredToken.windowId)]
@@ -558,7 +558,7 @@ final class FullRescanWindowAdmissionTests: XCTestCase {
             admissionHints,
             sizeConstraints
         ) = retryState.trigger else {
-            return XCTFail("Expected the reverse Ghostty identity rebind retry")
+            return XCTFail("Expected the reverse identity rebind retry")
         }
 
         let completion = Task { @MainActor in
@@ -584,7 +584,7 @@ final class FullRescanWindowAdmissionTests: XCTestCase {
         guard case let .preserve(preservedToken) = resolution else {
             gate.release()
             await completion.value
-            return XCTFail("Expected full rescan to preserve the pending Ghostty source identity")
+            return XCTFail("Expected full rescan to preserve the pending source identity")
         }
         XCTAssertEqual(preservedToken, transientToken)
         XCTAssertEqual(controller.workspaceManager.allEntries().map(\.token), [transientToken])
