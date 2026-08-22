@@ -79,6 +79,7 @@ final class WorkspaceBarViewLayoutTests: XCTestCase {
                 showSystemStatsButton: false,
                 backgroundOpacity: 0.6,
                 barHeight: barHeight,
+                labelFontSize: 12,
                 accentColor: nil,
                 textColor: nil
             )

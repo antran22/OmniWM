@@ -107,6 +107,7 @@ struct WorldView {
                         showSystemStatsButton: resolved.systemStatsButton,
                         backgroundOpacity: resolved.backgroundOpacity,
                         barHeight: geometry.barHeight,
+                        labelFontSize: CGFloat(resolved.labelFontSize),
                         accentColor: resolved.accentColor,
                         textColor: resolved.textColor
                     )

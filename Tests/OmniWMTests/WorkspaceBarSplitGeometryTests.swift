@@ -53,6 +53,7 @@ final class WorkspaceBarSplitGeometryTests: XCTestCase {
             backgroundOpacity: 0.1,
             xOffset: xOffset,
             yOffset: yOffset,
+            labelFontSize: 12,
             accentColor: nil,
             textColor: nil
         )
@@ -227,6 +228,18 @@ final class WorkspaceBarSplitGeometryTests: XCTestCase {
         XCTAssertNil(splitLayout(activeWidth: 100, resolved: makeResolved(notchMode: .moveBelowMenuBar)))
     }
 
+    func testSplitReturnsNilForBottomPosition() {
+        for mode in [WorkspaceBarNotchMode.off, .moveBelowMenuBar, .splitActiveLeft, .splitActiveRight] {
+            XCTAssertNil(
+                splitLayout(
+                    activeWidth: 100,
+                    resolved: makeResolved(notchMode: mode, position: .bottom)
+                ),
+                "Expected no split for notch mode \(mode) when bar is at bottom"
+            )
+        }
+    }
+
     func testEffectivePositionOnlyMovesBelowForMoveBelowMode() {
         let monitor = makeMonitor()
 
@@ -250,5 +263,28 @@ final class WorkspaceBarSplitGeometryTests: XCTestCase {
             ),
             .overlappingMenuBar
         )
+    }
+
+    func testEffectivePositionReturnsBottomRegardlessOfNotch() {
+        let monitor = makeMonitor()
+
+        for mode in [WorkspaceBarNotchMode.off, .moveBelowMenuBar, .splitActiveLeft, .splitActiveRight] {
+            XCTAssertEqual(
+                WorkspaceBarGeometry.effectivePosition(
+                    for: monitor,
+                    resolved: makeResolved(notchMode: mode, position: .bottom)
+                ),
+                .bottom
+            )
+        }
+    }
+
+    func testBottomPositionFrameIsAtVisibleFrameBottom() {
+        let monitor = makeMonitor()
+        let resolved = makeResolved(notchMode: .off, position: .bottom)
+        let geometry = WorkspaceBarGeometry.resolve(monitor: monitor, resolved: resolved, isVisible: true)
+
+        let frame = geometry.frame(fittingWidth: 100, monitor: monitor, resolved: resolved)
+        XCTAssertEqual(frame, CGRect(x: 706, y: 0, width: 100, height: 24))
     }
 }

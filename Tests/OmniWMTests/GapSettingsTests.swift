@@ -346,6 +346,38 @@ final class GapSettingsTests: XCTestCase {
         )
     }
 
+    @MainActor
+    func testBottomWorkspaceBarReservesBottomLayoutSpace() {
+        let settings = makeSettingsStore()
+        settings.outerGapLeft = 12
+        settings.outerGapRight = 12
+        settings.outerGapTop = 46
+        settings.outerGapBottom = 14
+        settings.workspaceBarPosition = .bottom
+        settings.workspaceBarReserveLayoutSpace = true
+        settings.workspaceBarHeight = 24
+        let controller = WMController(settings: settings)
+        let monitor = Monitor(
+            id: .init(displayId: 1),
+            displayId: 1,
+            frame: CGRect(x: 0, y: 0, width: 1440, height: 900),
+            visibleFrame: CGRect(x: 0, y: 0, width: 1440, height: 860),
+            hasNotch: false,
+            name: "Built-in"
+        )
+
+        // Top strut ignores reserved space because the bar is at the bottom.
+        // Bottom strut adds the bar height to the outer gap.
+        XCTAssertEqual(
+            controller.insetWorkingFrame(for: monitor),
+            CGRect(x: 12, y: 38, width: 1416, height: 816)
+        )
+        XCTAssertEqual(
+            controller.fullscreenLayoutFrame(for: monitor),
+            CGRect(x: 0, y: 24, width: 1440, height: 836)
+        )
+    }
+
     private func makeMonitor(displayId: CGDirectDisplayID, name: String, originX: CGFloat = 0) -> Monitor {
         Monitor(
             id: .init(displayId: displayId),

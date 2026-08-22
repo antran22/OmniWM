@@ -126,28 +126,30 @@ private struct GlobalBarSettingsSection: View {
                     }
                     .help("Show a small workspace bar button that opens a system stats popup")
 
-                Picker("Notch Mode", selection: $settings.workspaceBarNotchMode) {
-                    ForEach(WorkspaceBarNotchMode.allCases) { mode in
-                        Text(mode.displayName).tag(mode)
+                if settings.workspaceBarPosition.isTopPosition {
+                    Picker("Notch Mode", selection: $settings.workspaceBarNotchMode) {
+                        ForEach(WorkspaceBarNotchMode.allCases) { mode in
+                            Text(mode.displayName).tag(mode)
+                        }
                     }
-                }
-                .onChange(of: settings.workspaceBarNotchMode) { _, _ in
-                    controller.updateWorkspaceBarSettings()
-                }
-                .help("Move the bar below the notch, or split it into islands on both sides of the notch")
-
-                if settings.workspaceBarNotchMode.isSplit {
-                    SettingsSliderRow(
-                        label: "Active Zone Width",
-                        value: $settings.workspaceBarNotchActiveZoneWidth,
-                        range: 100 ... 400,
-                        step: 10,
-                        valueText: "\(Int(settings.workspaceBarNotchActiveZoneWidth)) px"
-                    )
-                    .onChange(of: settings.workspaceBarNotchActiveZoneWidth) { _, _ in
+                    .onChange(of: settings.workspaceBarNotchMode) { _, _ in
                         controller.updateWorkspaceBarSettings()
                     }
-                    .help("Width of the zone next to the notch that the focused workspace stays centered in")
+                    .help("Move the bar below the notch, or split it into islands on both sides of the notch")
+
+                    if settings.workspaceBarNotchMode.isSplit {
+                        SettingsSliderRow(
+                            label: "Active Zone Width",
+                            value: $settings.workspaceBarNotchActiveZoneWidth,
+                            range: 100 ... 400,
+                            step: 10,
+                            valueText: "\(Int(settings.workspaceBarNotchActiveZoneWidth)) px"
+                        )
+                        .onChange(of: settings.workspaceBarNotchActiveZoneWidth) { _, _ in
+                            controller.updateWorkspaceBarSettings()
+                        }
+                        .help("Width of the zone next to the notch that the focused workspace stays centered in")
+                    }
                 }
             }
         }
@@ -217,6 +219,17 @@ private struct GlobalBarSettingsSection: View {
                     valueText: "\(Int(settings.workspaceBarBackgroundOpacity * 100))%"
                 )
                 .onChange(of: settings.workspaceBarBackgroundOpacity) { _, _ in
+                    controller.updateWorkspaceBarSettings()
+                }
+
+                SettingsSliderRow(
+                    label: "Label Font Size",
+                    value: $settings.workspaceBarLabelFontSize,
+                    range: 8 ... 20,
+                    step: 1,
+                    valueText: "\(Int(settings.workspaceBarLabelFontSize)) pt"
+                )
+                .onChange(of: settings.workspaceBarLabelFontSize) { _, _ in
                     controller.updateWorkspaceBarSettings()
                 }
 
@@ -320,6 +333,7 @@ private struct MonitorBarSettingsSection: View {
 
     var body: some View {
         let ms = monitorSettings
+        let effectivePosition = ms.position ?? settings.workspaceBarPosition
 
         Section("Workspace Bar") {
             OverridableToggle(
@@ -374,28 +388,30 @@ private struct MonitorBarSettingsSection: View {
                 "Reserve tiled layout space using the configured workspace bar height."
             )
 
-            OverridablePicker(
-                label: "Notch Mode",
-                value: ms.notchMode,
-                globalValue: settings.workspaceBarNotchMode,
-                options: WorkspaceBarNotchMode.allCases,
-                displayName: { $0.displayName },
-                onChange: { newValue in updateSetting { $0.notchMode = newValue } },
-                onReset: { updateSetting { $0.notchMode = nil } }
-            )
-            .help("Move the bar below the notch, or split it into islands on both sides of the notch")
+            if effectivePosition.isTopPosition {
+                OverridablePicker(
+                    label: "Notch Mode",
+                    value: ms.notchMode,
+                    globalValue: settings.workspaceBarNotchMode,
+                    options: WorkspaceBarNotchMode.allCases,
+                    displayName: { $0.displayName },
+                    onChange: { newValue in updateSetting { $0.notchMode = newValue } },
+                    onReset: { updateSetting { $0.notchMode = nil } }
+                )
+                .help("Move the bar below the notch, or split it into islands on both sides of the notch")
 
-            OverridableSlider(
-                label: "Active Zone Width",
-                value: ms.notchActiveZoneWidth,
-                globalValue: settings.workspaceBarNotchActiveZoneWidth,
-                range: 100 ... 400,
-                step: 10,
-                formatter: { "\(Int($0)) px" },
-                onChange: { newValue in updateSetting { $0.notchActiveZoneWidth = newValue } },
-                onReset: { updateSetting { $0.notchActiveZoneWidth = nil } }
-            )
-            .help("Width of the zone next to the notch that the focused workspace stays centered in")
+                OverridableSlider(
+                    label: "Active Zone Width",
+                    value: ms.notchActiveZoneWidth,
+                    globalValue: settings.workspaceBarNotchActiveZoneWidth,
+                    range: 100 ... 400,
+                    step: 10,
+                    formatter: { "\(Int($0)) px" },
+                    onChange: { newValue in updateSetting { $0.notchActiveZoneWidth = newValue } },
+                    onReset: { updateSetting { $0.notchActiveZoneWidth = nil } }
+                )
+                .help("Width of the zone next to the notch that the focused workspace stays centered in")
+            }
         }
 
         Section("Position & Level") {
@@ -465,6 +481,17 @@ private struct MonitorBarSettingsSection: View {
                 formatter: { "\(Int($0 * 100))%" },
                 onChange: { newValue in updateSetting { $0.backgroundOpacity = newValue } },
                 onReset: { updateSetting { $0.backgroundOpacity = nil } }
+            )
+
+            OverridableSlider(
+                label: "Label Font Size",
+                value: ms.labelFontSize,
+                globalValue: settings.workspaceBarLabelFontSize,
+                range: 8 ... 20,
+                step: 1,
+                formatter: { "\(Int($0)) pt" },
+                onChange: { newValue in updateSetting { $0.labelFontSize = newValue } },
+                onReset: { updateSetting { $0.labelFontSize = nil } }
             )
         }
     }

@@ -119,6 +119,67 @@ final class WorkspaceBarNotchModeSettingsTests: XCTestCase {
         XCTAssertEqual(resolved.notchActiveZoneWidth, 300)
     }
 
+    func testLabelFontSizeRoundTrips() throws {
+        XCTAssertEqual(SettingsExport.defaults().workspaceBarLabelFontSize, 12)
+
+        var export = SettingsExport.defaults()
+        export.workspaceBarLabelFontSize = 16
+        let data = try SettingsTOMLCodec.encode(export)
+        let toml = String(decoding: data, as: UTF8.self)
+
+        XCTAssertTrue(toml.contains("labelFontSize = 16"))
+        let decoded = try SettingsTOMLCodec.decode(data)
+        XCTAssertEqual(decoded.workspaceBarLabelFontSize, 16)
+    }
+
+    func testLabelFontSizeRecoversToDefaultWhenMissing() throws {
+        let withoutKey = try defaultsWithReplacements(
+            ("labelFontSize = 12.0\n", "")
+        )
+
+        let decoded = try SettingsTOMLCodec.decode(withoutKey)
+        XCTAssertEqual(decoded.workspaceBarLabelFontSize, 12)
+    }
+
+    func testMonitorOverrideLabelFontSizeRoundTrips() throws {
+        var export = SettingsExport.defaults()
+        export.monitorBarSettings = [
+            MonitorBarSettings(monitorName: "Built-in", labelFontSize: 14),
+            MonitorBarSettings(monitorName: "External")
+        ]
+        let data = try SettingsTOMLCodec.encode(export)
+
+        let decoded = try SettingsTOMLCodec.decode(data)
+        XCTAssertEqual(decoded.monitorBarSettings.count, 2)
+        XCTAssertEqual(decoded.monitorBarSettings[0].labelFontSize, 14)
+        XCTAssertNil(decoded.monitorBarSettings[1].labelFontSize)
+    }
+
+    @MainActor
+    func testResolvedBarSettingsMergesLabelFontSizeOverride() {
+        let settings = makeSettingsStore()
+        settings.workspaceBarLabelFontSize = 12
+        let monitor = Monitor(
+            id: .init(displayId: 7),
+            displayId: 7,
+            frame: CGRect(x: 0, y: 0, width: 1512, height: 982),
+            visibleFrame: CGRect(x: 0, y: 0, width: 1512, height: 950),
+            hasNotch: true,
+            name: "Built-in"
+        )
+
+        let global = settings.resolvedBarSettings(for: monitor)
+        XCTAssertEqual(global.labelFontSize, 12)
+
+        settings.updateBarSettings(
+            MonitorBarSettings(monitorName: "Built-in", monitorDisplayId: 7, labelFontSize: 18),
+            for: monitor
+        )
+
+        let resolved = settings.resolvedBarSettings(for: monitor)
+        XCTAssertEqual(resolved.labelFontSize, 18)
+    }
+
     private func defaultsWithReplacements(_ replacements: (String, String)...) throws -> Data {
         var toml = String(decoding: try SettingsTOMLCodec.encode(.defaults()), as: UTF8.self)
         for (target, replacement) in replacements {

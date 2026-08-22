@@ -316,7 +316,11 @@ final class SettingsStore {
         didSet { scheduleSave() }
     }
 
-    var workspaceBarAccentColor = SettingsStore.defaultExport.workspaceBarAccentColor {
+    var workspaceBarLabelFontSize = SettingsStore.defaultExport.workspaceBarLabelFontSize {
+        didSet { scheduleSave() }
+    }
+
+    var workspaceBarAccentColor: SettingsColor? = SettingsStore.defaultExport.workspaceBarAccentColor {
         didSet { scheduleSave() }
     }
 
@@ -634,6 +638,7 @@ final class SettingsStore {
             workspaceBarBackgroundOpacity: workspaceBarBackgroundOpacity,
             workspaceBarXOffset: workspaceBarXOffset,
             workspaceBarYOffset: workspaceBarYOffset,
+            workspaceBarLabelFontSize: workspaceBarLabelFontSize,
             workspaceBarAccentColor: workspaceBarAccentColor,
             workspaceBarTextColor: workspaceBarTextColor,
             monitorBarSettings: monitorBarSettings,
@@ -768,6 +773,7 @@ final class SettingsStore {
         workspaceBarBackgroundOpacity = export.workspaceBarBackgroundOpacity
         workspaceBarXOffset = export.workspaceBarXOffset
         workspaceBarYOffset = export.workspaceBarYOffset
+        workspaceBarLabelFontSize = export.workspaceBarLabelFontSize
         workspaceBarAccentColor = export.workspaceBarAccentColor
         workspaceBarTextColor = export.workspaceBarTextColor
         monitorBarSettings = export.monitorBarSettings
@@ -950,6 +956,7 @@ final class SettingsStore {
             backgroundOpacity: override?.backgroundOpacity ?? workspaceBarBackgroundOpacity,
             xOffset: override?.xOffset ?? workspaceBarXOffset,
             yOffset: override?.yOffset ?? workspaceBarYOffset,
+            labelFontSize: override?.labelFontSize ?? workspaceBarLabelFontSize,
             accentColor: workspaceBarAccentColor,
             textColor: workspaceBarTextColor
         )

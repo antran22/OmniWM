@@ -68,6 +68,7 @@ struct WorkspaceBarSnapshot: Equatable {
     let showSystemStatsButton: Bool
     let backgroundOpacity: Double
     let barHeight: CGFloat
+    let labelFontSize: CGFloat
     let accentColor: SettingsColor?
     let textColor: SettingsColor?
 
@@ -213,6 +214,7 @@ private struct WorkspaceBarContentView: View {
                     cornerRadius: cornerRadius,
                     animationsEnabled: animationsEnabled,
                     showLabels: snapshot.showLabels,
+                    labelFontSize: snapshot.labelFontSize,
                     accentColor: accentColor,
                     textColor: textColor,
                     onFocusWorkspace: { onFocusWorkspace(item) },
@@ -272,6 +274,7 @@ private struct WorkspaceItemView: View {
     let cornerRadius: CGFloat
     let animationsEnabled: Bool
     let showLabels: Bool
+    let labelFontSize: CGFloat
     let accentColor: Color?
     let textColor: Color?
     let onFocusWorkspace: () -> Void
@@ -284,6 +287,7 @@ private struct WorkspaceItemView: View {
             if showLabels {
                 WorkspaceLabelButton(
                     item: item,
+                    labelFontSize: labelFontSize,
                     accentColor: accentColor,
                     textColor: textColor,
                     onFocusWorkspace: onFocusWorkspace
@@ -298,6 +302,7 @@ private struct WorkspaceItemView: View {
             } else if item.windows.isEmpty {
                 WorkspaceLabelButton(
                     item: item,
+                    labelFontSize: labelFontSize,
                     accentColor: accentColor,
                     textColor: textColor,
                     onFocusWorkspace: onFocusWorkspace
@@ -456,6 +461,7 @@ private struct WorkspaceBarAnchorReporter: NSViewRepresentable {
 @MainActor
 private struct WorkspaceLabelButton: View {
     let item: WorkspaceBarItem
+    let labelFontSize: CGFloat
     let accentColor: Color?
     let textColor: Color?
     let onFocusWorkspace: () -> Void
@@ -471,7 +477,7 @@ private struct WorkspaceLabelButton: View {
     var body: some View {
         Button(action: onFocusWorkspace) {
             Text(item.name)
-                .font(.system(.caption, design: .monospaced).weight(.medium))
+                .font(.system(size: labelFontSize, design: .monospaced).weight(.medium))
                 .foregroundColor(resolvedLabelColor)
                 .lineLimit(1)
                 .frame(minWidth: 16)
