@@ -549,6 +549,7 @@ final class WorkspaceNavigationHandler {
         if let currentWorkspace,
            currentWorkspace.name == rawWorkspaceID
         {
+            controller.commandHandler.cycleWindows(forward: true)
             return
         }
 

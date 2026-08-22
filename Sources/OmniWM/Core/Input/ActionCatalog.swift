@@ -208,6 +208,23 @@ enum ActionCatalog {
 
         specs.append(contentsOf: [
             action(
+                id: "cycleWindowsForward",
+                command: .cycleWindowsForward,
+                category: .focus,
+                binding: .unassigned,
+                keywords: ["cycle", "next window", "alt tab", "switch window"]
+            ),
+            action(
+                id: "cycleWindowsBackward",
+                command: .cycleWindowsBackward,
+                category: .focus,
+                binding: .unassigned,
+                keywords: ["cycle", "previous window", "alt tab", "switch window"]
+            )
+        ])
+
+        specs.append(contentsOf: [
+            action(
                 id: "focusDownOrLeft",
                 command: .focusDownOrLeft,
                 category: .focus,
@@ -989,6 +1006,8 @@ enum ActionCatalog {
 
         case .focus,
              .focusPrevious,
+             .cycleWindowsForward,
+             .cycleWindowsBackward,
              .moveWindowDown,
              .moveWindowUp,
              .focusWindowDownOrTop,
@@ -1035,6 +1054,8 @@ enum ActionCatalog {
         switch command {
         case let .focus(dir): "Focus \(dir.displayName)"
         case .focusPrevious: "Focus Previous Window"
+        case .cycleWindowsForward: "Cycle Windows Forward"
+        case .cycleWindowsBackward: "Cycle Windows Backward"
         case let .move(dir): "Move \(dir.displayName)"
         case let .moveToWorkspace(idx): "Move to Workspace \(idx + 1)"
         case .moveWindowToWorkspaceUp: "Move Window to Workspace Up"
@@ -1124,6 +1145,10 @@ enum ActionCatalog {
             .focus
         case .focusPrevious:
             .focusPrevious
+        case .cycleWindowsForward:
+            .cycleWindowsForward
+        case .cycleWindowsBackward:
+            .cycleWindowsBackward
         case .focusDownOrLeft:
             .focusDownOrLeft
         case .focusUpOrRight:

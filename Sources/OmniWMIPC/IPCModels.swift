@@ -258,6 +258,8 @@ public enum IPCCommandName: String, Codable, CaseIterable, Equatable, Sendable {
     case cycleWindowPrimarySpanBackward = "cycle-window-primary-span-backward"
     case cycleWindowSecondarySpanForward = "cycle-window-secondary-span-forward"
     case cycleWindowSecondarySpanBackward = "cycle-window-secondary-span-backward"
+    case cycleWindowsForward = "cycle-windows-forward"
+    case cycleWindowsBackward = "cycle-windows-backward"
     case toggleContainerFullPrimarySpan = "toggle-container-full-primary-span"
     case expandContainerToAvailablePrimarySpan = "expand-container-to-available-primary-span"
     case resetWindowSecondarySpan = "reset-window-secondary-span"
@@ -389,6 +391,8 @@ public enum IPCCommandRequest: Equatable, Sendable {
     case cycleWindowPrimarySpanBackward
     case cycleWindowSecondarySpanForward
     case cycleWindowSecondarySpanBackward
+    case cycleWindowsForward
+    case cycleWindowsBackward
     case toggleContainerFullPrimarySpan
     case expandContainerToAvailablePrimarySpan
     case resetWindowSecondarySpan
@@ -525,6 +529,10 @@ public enum IPCCommandRequest: Equatable, Sendable {
             .cycleWindowSecondarySpanForward
         case .cycleWindowSecondarySpanBackward:
             .cycleWindowSecondarySpanBackward
+        case .cycleWindowsForward:
+            .cycleWindowsForward
+        case .cycleWindowsBackward:
+            .cycleWindowsBackward
         case .toggleContainerFullPrimarySpan:
             .toggleContainerFullPrimarySpan
         case .expandContainerToAvailablePrimarySpan:
@@ -797,6 +805,12 @@ public enum IPCCommandRequest: Equatable, Sendable {
         case .cycleWindowSecondarySpanBackward:
             try requireNoArguments()
             self = .cycleWindowSecondarySpanBackward
+        case .cycleWindowsForward:
+            try requireNoArguments()
+            self = .cycleWindowsForward
+        case .cycleWindowsBackward:
+            try requireNoArguments()
+            self = .cycleWindowsBackward
         case .toggleContainerFullPrimarySpan:
             try requireNoArguments()
             self = .toggleContainerFullPrimarySpan
@@ -1046,6 +1060,10 @@ extension IPCCommandRequest: Codable {
             self = .cycleWindowSecondarySpanForward
         case .cycleWindowSecondarySpanBackward:
             self = .cycleWindowSecondarySpanBackward
+        case .cycleWindowsForward:
+            self = .cycleWindowsForward
+        case .cycleWindowsBackward:
+            self = .cycleWindowsBackward
         case .toggleContainerFullPrimarySpan:
             self = .toggleContainerFullPrimarySpan
         case .expandContainerToAvailablePrimarySpan:
@@ -1226,6 +1244,10 @@ extension IPCCommandRequest: Codable {
         case .cycleWindowSecondarySpanForward:
             break
         case .cycleWindowSecondarySpanBackward:
+            break
+        case .cycleWindowsForward:
+            break
+        case .cycleWindowsBackward:
             break
         case .toggleContainerFullPrimarySpan:
             break

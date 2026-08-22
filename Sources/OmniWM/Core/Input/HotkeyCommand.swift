@@ -28,6 +28,8 @@ enum LayoutCompatibility: String {
 enum HotkeyCommand: Codable, Equatable, Hashable {
     case focus(Direction)
     case focusPrevious
+    case cycleWindowsForward
+    case cycleWindowsBackward
     case move(Direction)
     case moveToWorkspace(Int)
     case moveWindowToWorkspaceUp

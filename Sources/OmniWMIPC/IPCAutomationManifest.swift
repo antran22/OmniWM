@@ -768,6 +768,18 @@ public enum IPCAutomationManifest {
             layoutCompatibility: .niri
         ),
         command(
+            ["cycle-windows", "forward"],
+            name: .cycleWindowsForward,
+            summary: "Cycle focus forward through windows in the current workspace.",
+            layoutCompatibility: .shared
+        ),
+        command(
+            ["cycle-windows", "backward"],
+            name: .cycleWindowsBackward,
+            summary: "Cycle focus backward through windows in the current workspace.",
+            layoutCompatibility: .shared
+        ),
+        command(
             ["toggle-container-full-primary-span"],
             name: .toggleContainerFullPrimarySpan,
             summary: "Toggle full-primary-span mode for the focused Niri container.",
