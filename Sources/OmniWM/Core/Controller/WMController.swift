@@ -210,8 +210,6 @@ final class WMController {
     }
 
     @ObservationIgnored
-    private lazy var clipboardHistoryService = ClipboardHistoryService(configuration: clipboardHistoryConfiguration())
-    @ObservationIgnored
     private(set) lazy var focusNotificationDispatcher = FocusNotificationDispatcher(controller: self)
     @ObservationIgnored
     var hasStartedServices = false
@@ -229,13 +227,11 @@ final class WMController {
     let animationClock = AnimationClock()
     let motionPolicy: MotionPolicy
     let diagnosticsDirectory: URL
-    private let clipboardHistoryDirectory: URL
     private let windowFocusOperations: WindowFocusOperations
     weak var statusBarController: StatusBarController?
 
     init(
         settings: SettingsStore,
-        clipboardHistoryDirectory: URL = OmniWMStoragePaths.live.stateDirectory,
         diagnosticsDirectory: URL = OmniWMStoragePaths.live.diagnosticsDirectory,
         windowFocusOperations: WindowFocusOperations = .live,
         ownedWindowRegistry: OwnedWindowRegistry = .shared,
@@ -245,7 +241,6 @@ final class WMController {
         self.workspaceBarIconResolver = workspaceBarIconResolver
             ?? WorkspaceBarIconResolver(settingsFileURL: settings.settingsFileURL)
         motionPolicy = MotionPolicy(animationsEnabled: settings.animationsEnabled)
-        self.clipboardHistoryDirectory = clipboardHistoryDirectory
         self.diagnosticsDirectory = diagnosticsDirectory
         traceCaptureCoordinator = RuntimeTraceCaptureCoordinator(diagnosticsDirectory: diagnosticsDirectory)
         self.windowFocusOperations = windowFocusOperations
@@ -388,7 +383,6 @@ final class WMController {
 
         setWorkspaceBarEnabled(settings.workspaceBarEnabled)
         setPreventSleepEnabled(settings.preventSleepEnabled)
-        syncClipboardHistoryService()
 
         // External edits to settings.toml otherwise stop here at refreshStatusBar
         // and skip subsystems that read settings only at trigger time. Push the
@@ -2628,41 +2622,6 @@ final class WMController {
 
     func openCommandPalette() {
         commandPaletteController.toggle(wmController: self)
-    }
-
-    func clipboardPaletteItems() -> [ClipboardPaletteItem] {
-        clipboardHistoryService.paletteItems
-    }
-
-    func setClipboardHistoryEnabled(_ enabled: Bool) {
-        settings.clipboardHistoryEnabled = enabled
-        syncClipboardHistoryService()
-    }
-
-    func copyClipboardItem(id: UUID) async -> Bool {
-        await clipboardHistoryService.copyItemToPasteboard(id: id)
-    }
-
-    func deleteClipboardItem(id: UUID) async -> [ClipboardPaletteItem] {
-        await clipboardHistoryService.deleteItem(id: id)
-    }
-
-    func clearClipboardHistory() async -> [ClipboardPaletteItem] {
-        await clipboardHistoryService.clearHistory()
-    }
-
-    private func syncClipboardHistoryService() {
-        clipboardHistoryService.updateConfiguration(clipboardHistoryConfiguration())
-    }
-
-    func clipboardHistoryConfiguration() -> ClipboardHistoryConfiguration {
-        ClipboardHistoryConfiguration(
-            isEnabled: settings.clipboardHistoryEnabled,
-            maxItems: settings.clipboardMaxItems,
-            maxItemBytes: settings.clipboardMaxItemBytes,
-            maxTotalBytes: settings.clipboardMaxTotalBytes,
-            storageDirectory: clipboardHistoryDirectory
-        )
     }
 
     func openSponsorsWindow() {

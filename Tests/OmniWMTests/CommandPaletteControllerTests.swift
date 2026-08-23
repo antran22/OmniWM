@@ -13,8 +13,7 @@ final class CommandPaletteControllerTests: XCTestCase {
     func testTabCyclesForwardAndWrapsAcrossAvailableModes() {
         let transitions: [(CommandPaletteMode, CommandPaletteMode)] = [
             (.windows, .menu),
-            (.menu, .clipboard),
-            (.clipboard, .windows)
+            (.menu, .windows)
         ]
 
         for (currentMode, expectedMode) in transitions {
@@ -27,9 +26,8 @@ final class CommandPaletteControllerTests: XCTestCase {
 
     func testShiftTabCyclesBackwardAndWrapsAcrossAvailableModes() {
         let transitions: [(CommandPaletteMode, CommandPaletteMode)] = [
-            (.windows, .clipboard),
-            (.menu, .windows),
-            (.clipboard, .menu)
+            (.windows, .menu),
+            (.menu, .windows)
         ]
 
         for (currentMode, expectedMode) in transitions {
@@ -38,25 +36,6 @@ final class CommandPaletteControllerTests: XCTestCase {
                 expectedMode
             )
         }
-    }
-
-    func testCycleSkipsUnavailableMenuAndStillIncludesClipboard() {
-        XCTAssertEqual(
-            modeNavigationTarget(currentMode: .windows, isMenuModeAvailable: false),
-            .clipboard
-        )
-        XCTAssertEqual(
-            modeNavigationTarget(currentMode: .clipboard, isMenuModeAvailable: false),
-            .windows
-        )
-        XCTAssertEqual(
-            modeNavigationTarget(currentMode: .windows, isMenuModeAvailable: false, modifiers: .shift),
-            .clipboard
-        )
-        XCTAssertEqual(
-            modeNavigationTarget(currentMode: .clipboard, isMenuModeAvailable: false, modifiers: .shift),
-            .windows
-        )
     }
 
     func testModifiedTabDoesNotNavigateModes() {
@@ -85,10 +64,6 @@ final class CommandPaletteControllerTests: XCTestCase {
             directModeTarget(keyCode: UInt16(kVK_ANSI_2), characters: "2"),
             .menu
         )
-        XCTAssertEqual(
-            directModeTarget(keyCode: UInt16(kVK_ANSI_3), characters: "3"),
-            .clipboard
-        )
         XCTAssertNil(
             directModeTarget(
                 keyCode: UInt16(kVK_ANSI_2),
@@ -106,10 +81,6 @@ final class CommandPaletteControllerTests: XCTestCase {
         XCTAssertEqual(
             CommandPaletteController.modeHint(for: .menu),
             .init(title: "Menu", shortcut: "⌘2")
-        )
-        XCTAssertEqual(
-            CommandPaletteController.modeHint(for: .clipboard),
-            .init(title: "Clipboard", shortcut: "⌘3")
         )
     }
 

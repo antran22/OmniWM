@@ -142,8 +142,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate {
             runtimeState: runtimeState
         )
         let controller = WMController(
-            settings: settings,
-            clipboardHistoryDirectory: storagePaths.stateDirectory
+            settings: settings
         )
         controller.applyPersistedSettings(settings)
         let cliManager = AppCLIManager()

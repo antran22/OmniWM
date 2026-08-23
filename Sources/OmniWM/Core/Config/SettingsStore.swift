@@ -495,22 +495,6 @@ final class SettingsStore {
         didSet { scheduleSave() }
     }
 
-    var clipboardHistoryEnabled = SettingsStore.defaultExport.clipboardHistoryEnabled {
-        didSet { scheduleSave() }
-    }
-
-    var clipboardMaxItems = SettingsStore.defaultExport.clipboardMaxItems {
-        didSet { scheduleSave() }
-    }
-
-    var clipboardMaxItemBytes = SettingsStore.defaultExport.clipboardMaxItemBytes {
-        didSet { scheduleSave() }
-    }
-
-    var clipboardMaxTotalBytes = SettingsStore.defaultExport.clipboardMaxTotalBytes {
-        didSet { scheduleSave() }
-    }
-
     var appearanceMode = AppearanceMode(
         rawValue: SettingsStore.defaultExport.appearanceMode
     ) ?? .dark {
@@ -671,10 +655,6 @@ final class SettingsStore {
             statusBarShowAppNames: statusBarShowAppNames,
             statusBarUseWorkspaceId: statusBarUseWorkspaceId,
             animationsEnabled: animationsEnabled,
-            clipboardHistoryEnabled: clipboardHistoryEnabled,
-            clipboardMaxItems: clipboardMaxItems,
-            clipboardMaxItemBytes: clipboardMaxItemBytes,
-            clipboardMaxTotalBytes: clipboardMaxTotalBytes,
             appearanceMode: appearanceMode.rawValue
         )
     }
@@ -809,10 +789,6 @@ final class SettingsStore {
         statusBarShowAppNames = export.statusBarShowAppNames
         statusBarUseWorkspaceId = export.statusBarUseWorkspaceId
         animationsEnabled = export.animationsEnabled
-        clipboardHistoryEnabled = export.clipboardHistoryEnabled
-        clipboardMaxItems = export.clipboardMaxItems
-        clipboardMaxItemBytes = export.clipboardMaxItemBytes
-        clipboardMaxTotalBytes = export.clipboardMaxTotalBytes
 
         appearanceMode = AppearanceMode(rawValue: export.appearanceMode) ?? .dark
     }
