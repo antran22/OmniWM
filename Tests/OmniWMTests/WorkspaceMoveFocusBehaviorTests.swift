@@ -503,6 +503,86 @@ final class WorkspaceMoveFocusBehaviorTests: XCTestCase {
         }
     }
 
+    func testFocusAcrossMonitorsRestoresPriorFocus() throws {
+        for layout in [LayoutType.niri, .dwindle] {
+            let fixture = try makeMonitorMoveFixture(layout: layout, followsFocus: false)
+            let sourceWorkspaceId = fixture.sourceWorkspaceId
+            let targetWorkspaceId = fixture.activeTargetWorkspaceId
+            let idOffset = layout == .dwindle ? 100 : 0
+
+            // Seed the target workspace with several windows and focus one
+            // specifically, so it becomes the remembered prior focus.
+            _ = try addManagedWindow(
+                pid: pid_t(488_300 + idOffset),
+                windowId: 1,
+                to: targetWorkspaceId,
+                controller: fixture.controller
+            )
+            let targetPrior = try addManagedWindow(
+                pid: pid_t(488_300 + idOffset),
+                windowId: 2,
+                to: targetWorkspaceId,
+                controller: fixture.controller
+            )
+            _ = try addManagedWindow(
+                pid: pid_t(488_300 + idOffset),
+                windowId: 3,
+                to: targetWorkspaceId,
+                controller: fixture.controller
+            )
+            try select(
+                targetPrior,
+                in: targetWorkspaceId,
+                on: fixture.targetMonitor,
+                controller: fixture.controller,
+                focusRecorder: fixture.focusRecorder
+            )
+
+            // Move focus to the single source workspace window.
+            let sourceWindow = try addManagedWindow(
+                pid: pid_t(488_300 + idOffset),
+                windowId: 4,
+                to: sourceWorkspaceId,
+                controller: fixture.controller
+            )
+            try select(
+                sourceWindow,
+                in: sourceWorkspaceId,
+                on: fixture.sourceMonitor,
+                controller: fixture.controller,
+                focusRecorder: fixture.focusRecorder
+            )
+
+            // Ensure layout frames exist so spatial-neighbor fallback would
+            // otherwise pick a different window than the remembered focus.
+            try applyLayoutFrames(
+                for: targetWorkspaceId,
+                on: fixture.targetMonitor,
+                controller: fixture.controller
+            )
+
+            try withBlockedLayoutRefreshes(
+                controller: fixture.controller,
+                affectedWorkspaceId: sourceWorkspaceId
+            ) {
+                XCTAssertTrue(fixture.controller.workspaceNavigationHandler.focusMonitor(direction: .right))
+
+                let manager = fixture.controller.workspaceManager
+                let pending = try XCTUnwrap(
+                    fixture.controller.layoutRefreshController.layoutState.pendingRefresh
+                )
+                XCTAssertEqual(pending.reason, .workspaceTransition)
+                XCTAssertEqual(pending.postLayoutActions.count, 1)
+                let action = try XCTUnwrap(pending.postLayoutActions.first)
+                XCTAssertTrue(action.isCurrent(using: manager))
+                action.runIfCurrent(using: manager)
+
+                XCTAssertEqual(manager.pendingFocusedToken, targetPrior.id)
+                XCTAssertEqual(fixture.focusRecorder.focusedTokens, [targetPrior.id])
+            }
+        }
+    }
+
     func testDirectMonitorMoveNoOpsWithoutFocusOrAdjacentMonitor() throws {
         let fixture = try makeMonitorMoveFixture(layout: .niri, followsFocus: false)
         let controller = fixture.controller
@@ -753,7 +833,50 @@ extension WorkspaceMoveFocusBehaviorTests {
         controller.dwindleEngine = dwindleEngine
     }
 
+    private func applyLayoutFrames(
+        for workspaceId: WorkspaceDescriptor.ID,
+        on monitor: Monitor,
+        controller: WMController
+    ) throws {
+        switch controller.workspaceManager.activeLayoutKind(for: workspaceId) {
+        case .niri:
+            let engine = try XCTUnwrap(controller.niriEngine)
+            _ = controller.niriLayoutHandler.applyFramesOnDemand(
+                wsId: workspaceId,
+                state: controller.workspaceManager.niriViewportState(for: workspaceId),
+                engine: engine,
+                monitor: monitor
+            )
+        case .dwindle:
+            controller.workspaceManager.withEngineMutationScope(in: workspaceId) {
+                _ = controller.dwindleEngine?.calculateLayout(
+                    for: workspaceId,
+                    screen: monitor.visibleFrame
+                )
+            }
+        }
+    }
+
     private func addManagedWindow(
+        pid: pid_t,
+        windowId: Int,
+        to workspaceId: WorkspaceDescriptor.ID,
+        fixture: Fixture
+    ) throws -> WindowHandle {
+        try addManagedWindow(
+            pid: pid,
+            windowId: windowId,
+            to: workspaceId,
+            controller: fixture.controller
+        )
+    }
+
+    private func addManagedWindow(
+        pid: pid_t,
+        windowId: Int,
+        to workspaceId: WorkspaceDescriptor.ID,
+        controller: WMController
+    ) throws -> WindowHandle {
         pid: pid_t,
         windowId: Int,
         to workspaceId: WorkspaceDescriptor.ID,

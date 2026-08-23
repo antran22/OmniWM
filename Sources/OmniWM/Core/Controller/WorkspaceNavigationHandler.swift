@@ -302,31 +302,35 @@ final class WorkspaceNavigationHandler {
         guard let targetWorkspace = controller.workspaceManager.activeWorkspaceOrFirst(on: target.id)
         else { return false }
 
-        let sourceFrame = controller.workspaceManager.focusedToken
-            .flatMap { controller.preferredKeyboardFocusFrame(for: $0) }
-        let dwindleEngine = controller.workspaceManager.activeLayoutKind(for: targetWorkspace.id) == .dwindle
-            ? controller.dwindleEngine
-            : nil
-        let candidates = controller.workspaceManager.tiledEntries(in: targetWorkspace.id)
-            .compactMap { entry -> (token: WindowToken, frame: CGRect)? in
-                if controller.isManagedWindowSuppressedByMacOSHide(entry.token)
-                    || dwindleEngine?.isInactiveGroupMember(entry.token, in: targetWorkspace.id) == true
-                {
-                    return nil
+        // Prefer the workspace's existing remembered focus; only seed a spatial
+        // neighbor when there is no eligible prior focus to restore.
+        if controller.workspaceManager.resolveWorkspaceFocusToken(in: targetWorkspace.id) == nil {
+            let sourceFrame = controller.workspaceManager.focusedToken
+                .flatMap { controller.preferredKeyboardFocusFrame(for: $0) }
+            let dwindleEngine = controller.workspaceManager.activeLayoutKind(for: targetWorkspace.id) == .dwindle
+                ? controller.dwindleEngine
+                : nil
+            let candidates = controller.workspaceManager.tiledEntries(in: targetWorkspace.id)
+                .compactMap { entry -> (token: WindowToken, frame: CGRect)? in
+                    if controller.isManagedWindowSuppressedByMacOSHide(entry.token)
+                        || dwindleEngine?.isInactiveGroupMember(entry.token, in: targetWorkspace.id) == true
+                    {
+                        return nil
+                    }
+                    return controller.preferredKeyboardFocusFrame(for: entry.token).map {
+                        (token: entry.token, frame: $0)
+                    }
                 }
-                return controller.preferredKeyboardFocusFrame(for: entry.token).map {
-                    (token: entry.token, frame: $0)
-                }
-            }
-        guard !candidates.isEmpty else { return false }
+            guard !candidates.isEmpty else { return false }
 
-        if let chosen = Self.spatialNeighborToken(
-            from: sourceFrame,
-            candidates: candidates,
-            direction: direction,
-            targetFrame: controller.insetWorkingFrame(for: target)
-        ) {
-            _ = controller.workspaceManager.rememberFocus(chosen, in: targetWorkspace.id)
+            if let chosen = Self.spatialNeighborToken(
+                from: sourceFrame,
+                candidates: candidates,
+                direction: direction,
+                targetFrame: controller.insetWorkingFrame(for: target)
+            ) {
+                _ = controller.workspaceManager.rememberFocus(chosen, in: targetWorkspace.id)
+            }
         }
         return switchToMonitor(target.id, fromMonitor: currentMonitorId)
     }

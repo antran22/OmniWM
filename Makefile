@@ -39,3 +39,6 @@ release-check: build
 verify: format-check lint build
 
 check: verify
+
+test:
+	swift test
