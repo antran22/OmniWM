@@ -6,11 +6,14 @@ import CoreText
 
 enum OmniWMBrandMark {
     static func statusItemImage(pointSize: CGFloat) -> NSImage {
-        let image = NSImage(size: NSSize(width: pointSize, height: pointSize), flipped: false) { rect in
-            guard let context = NSGraphicsContext.current?.cgContext, let glyph = glyphPath("O") else {
+        let image = NSImage(size: NSSize(width: pointSize, height: pointSize), flipped: false) {
+            rect in
+            guard let context = NSGraphicsContext.current?.cgContext, let glyph = glyphPath("O")
+            else {
                 return true
             }
-            context.addPath(fit(glyph, into: rect.insetBy(dx: pointSize * 0.08, dy: pointSize * 0.06)))
+            context.addPath(
+                fit(glyph, into: rect.insetBy(dx: pointSize * 0.08, dy: pointSize * 0.06)))
             context.setFillColor(NSColor.white.cgColor)
             context.fillPath()
             return true
@@ -20,20 +23,13 @@ enum OmniWMBrandMark {
     }
 
     private static func font() -> CTFont? {
-        let candidates = [("LoftyGoals", "otf"), ("LoftyGoals", "ttf")]
-        for (name, ext) in candidates {
-            guard let url = Bundle.module.url(forResource: name, withExtension: ext),
-                  let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
-                  let descriptor = descriptors.first
-            else { continue }
-            return CTFontCreateWithFontDescriptor(descriptor, 100, nil)
-        }
-        return nil
+        return CTFontCreateUIFontForLanguage(.system, 100.0, nil)
     }
 
     private static func glyphPath(_ text: String) -> CGPath? {
         guard let font = font() else { return nil }
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
+        let line = CTLineCreateWithAttributedString(
+            NSAttributedString(string: text, attributes: [.font: font]))
         guard let runs = CTLineGetGlyphRuns(line) as? [CTRun] else { return nil }
         let combined = CGMutablePath()
         for run in runs {
@@ -42,11 +38,14 @@ enum OmniWMBrandMark {
             var positions = [CGPoint](repeating: .zero, count: count)
             CTRunGetGlyphs(run, CFRange(location: 0, length: count), &glyphs)
             CTRunGetPositions(run, CFRange(location: 0, length: count), &positions)
-            for index in 0 ..< count {
-                guard let glyph = CTFontCreatePathForGlyph(font, glyphs[index], nil) else { continue }
+            for index in 0..<count {
+                guard let glyph = CTFontCreatePathForGlyph(font, glyphs[index], nil) else {
+                    continue
+                }
                 combined.addPath(
                     glyph,
-                    transform: CGAffineTransform(translationX: positions[index].x, y: positions[index].y)
+                    transform: CGAffineTransform(
+                        translationX: positions[index].x, y: positions[index].y)
                 )
             }
         }
@@ -57,8 +56,10 @@ enum OmniWMBrandMark {
         let box = path.boundingBoxOfPath
         guard box.width > 0, box.height > 0 else { return path }
         let scale = min(rect.width / box.width, rect.height / box.height)
-        var transform = CGAffineTransform(translationX: rect.midX - box.midX * scale, y: rect.midY - box.midY * scale)
-            .scaledBy(x: scale, y: scale)
+        var transform = CGAffineTransform(
+            translationX: rect.midX - box.midX * scale, y: rect.midY - box.midY * scale
+        )
+        .scaledBy(x: scale, y: scale)
         return path.copy(using: &transform) ?? path
     }
 }

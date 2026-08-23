@@ -64,7 +64,8 @@ final class WMController {
     var hotkeysEnabled: Bool = true
     private(set) var desiredEnabled: Bool = true
     private(set) var desiredHotkeysEnabled: Bool = true
-    private(set) var accessibilityPermissionGranted = AccessibilityPermissionMonitor.shared.isGranted
+    private(set) var accessibilityPermissionGranted = AccessibilityPermissionMonitor.shared
+        .isGranted
     private(set) var focusFollowsMouseEnabled: Bool = false
     private(set) var moveMouseToFocusedWindowEnabled: Bool = false
     private(set) var displaySpacesMode: DisplaySpacesMode = .enabled
@@ -75,7 +76,8 @@ final class WMController {
     let settings: SettingsStore
     let workspaceManager: WorkspaceManager
     let hotkeys = HotkeyCenter()
-    private(set) var hotkeyRegistrationFailures: [HotkeyCommand: HotkeyRegistrationFailureReason] = [:]
+    private(set) var hotkeyRegistrationFailures: [HotkeyCommand: HotkeyRegistrationFailureReason] =
+        [:]
     private(set) var systemHyperTriggerFailure: SystemHyperTriggerFailure?
     var isHyperTriggerActive: Bool {
         hotkeys.isHyperTriggerActive
@@ -131,7 +133,8 @@ final class WMController {
     @ObservationIgnored
     private(set) lazy var surfaceReconciler = SurfaceReconciler(controller: self)
     @ObservationIgnored
-    private(set) lazy var workspaceBarManager: WorkspaceBarManager = .init(motionPolicy: motionPolicy)
+    private(set) lazy var workspaceBarManager: WorkspaceBarManager = .init(
+        motionPolicy: motionPolicy)
     @ObservationIgnored
     private var runtimeFrameJobCancellationSuppressionDepth: Int = 0
     @ObservationIgnored
@@ -153,7 +156,8 @@ final class WMController {
     }()
 
     @ObservationIgnored
-    private lazy var commandPaletteController: CommandPaletteController = .init(motionPolicy: motionPolicy)
+    private lazy var commandPaletteController: CommandPaletteController = .init(
+        motionPolicy: motionPolicy)
 
     @ObservationIgnored
     private lazy var systemStatsPopupController: SystemStatsPopupController = {
@@ -163,12 +167,6 @@ final class WMController {
         }
         return controller
     }()
-
-    @ObservationIgnored
-    private lazy var sponsorsWindowController: SponsorsWindowController = .init(
-        motionPolicy: motionPolicy,
-        ownedWindowRegistry: ownedWindowRegistry
-    )
 
     var isTransferringWindow: Bool = false
 
@@ -210,7 +208,8 @@ final class WMController {
     }
 
     @ObservationIgnored
-    private(set) lazy var focusNotificationDispatcher = FocusNotificationDispatcher(controller: self)
+    private(set) lazy var focusNotificationDispatcher = FocusNotificationDispatcher(
+        controller: self)
     @ObservationIgnored
     var hasStartedServices = false
     @ObservationIgnored
@@ -238,11 +237,13 @@ final class WMController {
         workspaceBarIconResolver: WorkspaceBarIconResolver? = nil
     ) {
         self.settings = settings
-        self.workspaceBarIconResolver = workspaceBarIconResolver
+        self.workspaceBarIconResolver =
+            workspaceBarIconResolver
             ?? WorkspaceBarIconResolver(settingsFileURL: settings.settingsFileURL)
         motionPolicy = MotionPolicy(animationsEnabled: settings.animationsEnabled)
         self.diagnosticsDirectory = diagnosticsDirectory
-        traceCaptureCoordinator = RuntimeTraceCaptureCoordinator(diagnosticsDirectory: diagnosticsDirectory)
+        traceCaptureCoordinator = RuntimeTraceCaptureCoordinator(
+            diagnosticsDirectory: diagnosticsDirectory)
         self.windowFocusOperations = windowFocusOperations
         self.ownedWindowRegistry = ownedWindowRegistry
         workspaceManager = WorkspaceManager(settings: settings)
@@ -452,7 +453,8 @@ final class WMController {
             let alert = NSAlert()
             alert.alertStyle = .warning
             alert.messageText = "Enable “Displays have separate Spaces”"
-            alert.informativeText = "OmniWM requires the macOS setting “Displays have separate Spaces.” "
+            alert.informativeText =
+                "OmniWM requires the macOS setting “Displays have separate Spaces.” "
                 + "Turn it on in System Settings > Desktop & Dock > Mission Control, then log out and back in. "
                 + "Window management stays paused until it is enabled."
             alert.addButton(withTitle: "OK")
@@ -463,7 +465,8 @@ final class WMController {
     func reconcileEnabledAndHotkeysState() {
         isEnabled = desiredEnabled && accessibilityPermissionGranted
 
-        let shouldEnableHotkeys = desiredHotkeysEnabled
+        let shouldEnableHotkeys =
+            desiredHotkeysEnabled
             && isEnabled
             && hasStartedServices
             && !serviceLifecycleManager.isSecureInputActive
@@ -568,19 +571,20 @@ final class WMController {
 
     func activeStatusBarWorkspaceSummary() -> StatusBarWorkspaceSummary? {
         guard let monitor = monitorForInteraction(),
-              let workspace = workspaceManager.activeWorkspace(on: monitor.id)
+            let workspace = workspaceManager.activeWorkspace(on: monitor.id)
         else {
             return nil
         }
 
-        let focusedAppName: String? = if let focusedToken = workspaceManager.focusedToken,
-                                         let entry = workspaceManager.entry(for: focusedToken),
-                                         entry.workspaceId == workspace.id
-        {
-            resolvedAppInfo(for: entry.pid)?.name
-        } else {
-            nil
-        }
+        let focusedAppName: String? =
+            if let focusedToken = workspaceManager.focusedToken,
+                let entry = workspaceManager.entry(for: focusedToken),
+                entry.workspaceId == workspace.id
+            {
+                resolvedAppInfo(for: entry.pid)?.name
+            } else {
+                nil
+            }
 
         return StatusBarWorkspaceSummary(
             monitorId: monitor.id,
@@ -601,9 +605,11 @@ final class WMController {
     }
 
     func updateWorkspaceBarIconOverride(bundleId: String, forceReload: Bool) {
-        guard synchronizeWorkspaceBarIconOverrides(
-            forceReloadBundleId: forceReload ? bundleId : nil
-        ) else {
+        guard
+            synchronizeWorkspaceBarIconOverrides(
+                forceReloadBundleId: forceReload ? bundleId : nil
+            )
+        else {
             return
         }
         surfaceReconciler.noteWorldChanged()
@@ -611,16 +617,18 @@ final class WMController {
 
     func refreshUnavailableWorkspaceBarIconOverride(bundleId: String?) {
         guard let bundleId,
-              let resolution = workspaceBarIconResolver.overrideResolution(for: bundleId),
-              resolution.image == nil,
-              case .bundleResource = resolution.source
+            let resolution = workspaceBarIconResolver.overrideResolution(for: bundleId),
+            resolution.image == nil,
+            case .bundleResource = resolution.source
         else {
             return
         }
 
-        guard synchronizeWorkspaceBarIconOverrides(
-            forceReloadBundleId: bundleId
-        ) else {
+        guard
+            synchronizeWorkspaceBarIconOverrides(
+                forceReloadBundleId: bundleId
+            )
+        else {
             return
         }
         surfaceReconciler.noteWorldChanged()
@@ -635,11 +643,13 @@ final class WMController {
         forceReload: Bool = false,
         forceReloadBundleId: String? = nil
     ) -> Bool {
-        guard workspaceBarIconResolver.synchronize(
-            overrides: settings.workspaceBarIconOverrides,
-            forceReload: forceReload,
-            forceReloadBundleId: forceReloadBundleId
-        ) else {
+        guard
+            workspaceBarIconResolver.synchronize(
+                overrides: settings.workspaceBarIconOverrides,
+                forceReload: forceReload,
+                forceReloadBundleId: forceReloadBundleId
+            )
+        else {
             return false
         }
         workspaceBarIconResolutionRevision += 1
@@ -741,7 +751,7 @@ final class WMController {
 
     func toggleSystemStatsFromBar(on monitorId: Monitor.ID) {
         guard let monitor = workspaceManager.monitors.first(where: { $0.id == monitorId }),
-              let anchor = workspaceBarManager.statsAnchor(on: monitorId)
+            let anchor = workspaceBarManager.statsAnchor(on: monitorId)
         else {
             return
         }
@@ -770,7 +780,7 @@ final class WMController {
         }
 
         if workspaceManager.isAppHidden(pid: entry.pid),
-           let handle = workspaceManager.handle(for: scratchpadToken)
+            let handle = workspaceManager.handle(for: scratchpadToken)
         {
             return windowActionHandler.revealScratchpadFromBar(
                 handle: handle,
@@ -784,12 +794,13 @@ final class WMController {
 
         if let hiddenState = workspaceManager.hiddenState(for: scratchpadToken) {
             guard hiddenState.isScratchpad || hiddenState.workspaceInactive,
-                  let target = scratchpadTarget(on: monitorId)
+                let target = scratchpadTarget(on: monitorId)
             else {
                 return .notFound
             }
             let updatedEntry = workspaceManager.entry(for: scratchpadToken) ?? entry
-            return showScratchpadWindow(updatedEntry, on: target.workspaceId, monitor: target.monitor)
+            return showScratchpadWindow(
+                updatedEntry, on: target.workspaceId, monitor: target.monitor)
                 ? .executed
                 : .notFound
         }
@@ -836,8 +847,8 @@ final class WMController {
 
     func syncWorkspaceBarRevealMonitor() {
         guard hasStartedServices,
-              settings.workspaceBarRevealModifier != .off,
-              workspaceBarRefreshIsEnabled
+            settings.workspaceBarRevealModifier != .off,
+            workspaceBarRefreshIsEnabled
         else {
             workspaceBarRevealMonitor.stop()
             return
@@ -883,7 +894,9 @@ final class WMController {
     }
 
     func insetWorkingFrame(for monitor: Monitor) -> CGRect {
-        let scale = NSScreen.screens.first(where: { $0.displayId == monitor.displayId })?.backingScaleFactor ?? 2.0
+        let scale =
+            NSScreen.screens.first(where: { $0.displayId == monitor.displayId })?.backingScaleFactor
+            ?? 2.0
         let reservedTopInset = workspaceBarReservedTopInset(for: monitor)
         let reservedBottomInset = workspaceBarReservedBottomInset(for: monitor)
         let gaps = settings.resolvedGapSettings(for: monitor)
@@ -902,7 +915,9 @@ final class WMController {
     }
 
     func fullscreenLayoutFrame(for monitor: Monitor) -> CGRect {
-        let scale = NSScreen.screens.first(where: { $0.displayId == monitor.displayId })?.backingScaleFactor ?? 2.0
+        let scale =
+            NSScreen.screens.first(where: { $0.displayId == monitor.displayId })?.backingScaleFactor
+            ?? 2.0
         let struts = Struts(
             top: workspaceBarReservedTopInset(for: monitor),
             bottom: workspaceBarReservedBottomInset(for: monitor)
@@ -961,7 +976,8 @@ final class WMController {
     }
 
     private var workspaceBarRefreshIsEnabled: Bool {
-        settings.workspaceBarEnabled || settings.monitorBarSettings.contains(where: { $0.enabled == true })
+        settings.workspaceBarEnabled
+            || settings.monitorBarSettings.contains(where: { $0.enabled == true })
     }
 
     private var statusBarRefreshIsEnabled: Bool {
@@ -991,7 +1007,9 @@ final class WMController {
 
     func isWorkspaceBarVisible(on monitor: Monitor, resolved: ResolvedBarSettings? = nil) -> Bool {
         let effective = resolved ?? settings.resolvedBarSettings(for: monitor)
-        guard effective.enabled, !hiddenWorkspaceBarMonitorIds.contains(monitor.id) else { return false }
+        guard effective.enabled, !hiddenWorkspaceBarMonitorIds.contains(monitor.id) else {
+            return false
+        }
         return settings.workspaceBarRevealModifier == .off || isWorkspaceBarRevealHeld
     }
 
@@ -1103,7 +1121,8 @@ final class WMController {
     }
 
     func cancelPendingFrameJobsForInvalidation(workspaceId: WorkspaceDescriptor.ID?) {
-        let entries = workspaceId.map { workspaceManager.entries(in: $0) } ?? workspaceManager.allEntries()
+        let entries =
+            workspaceId.map { workspaceManager.entries(in: $0) } ?? workspaceManager.allEntries()
         guard !entries.isEmpty else { return }
         axManager.cancelPendingFrameJobs(entries.map { ($0.pid, $0.windowId) })
     }
@@ -1154,14 +1173,15 @@ final class WMController {
     func shouldInheritTrackedParentWorkspace(for evaluation: WindowDecisionEvaluation) -> Bool {
         let facts = evaluation.facts
         guard let windowServer = facts.windowServer,
-              windowServer.parentId != 0
+            windowServer.parentId != 0
         else {
             return false
         }
 
         let axFacts = facts.ax
         if axFacts.attributeFetchSucceeded {
-            return AXWindowService.isSystemModalSurface(role: axFacts.role, subrole: axFacts.subrole)
+            return AXWindowService.isSystemModalSurface(
+                role: axFacts.role, subrole: axFacts.subrole)
         }
 
         if windowServer.hasDocumentTag {
@@ -1184,20 +1204,21 @@ final class WMController {
     }
 
     private func resolvedAppInfo(for pid: pid_t) -> AppInfoCache.AppInfo? {
-        appInfoCache.info(for: pid) ?? NSRunningApplication(processIdentifier: pid).map {
-            AppInfoCache.AppInfo(
-                name: $0.localizedName,
-                bundleId: $0.bundleIdentifier,
-                icon: $0.icon,
-                activationPolicy: $0.activationPolicy
-            )
-        }
+        appInfoCache.info(for: pid)
+            ?? NSRunningApplication(processIdentifier: pid).map {
+                AppInfoCache.AppInfo(
+                    name: $0.localizedName,
+                    bundleId: $0.bundleIdentifier,
+                    icon: $0.icon,
+                    activationPolicy: $0.activationPolicy
+                )
+            }
     }
 
     func adoptObservedSizeAfterTerminalFrameRefusal(_ refusal: AXFrameTerminalRefusal) {
         guard let entry = workspaceManager.entry(forWindowId: refusal.windowId),
-              entry.mode == .tiling,
-              workspaceManager.hiddenState(for: entry.token) == nil
+            entry.mode == .tiling,
+            workspaceManager.hiddenState(for: entry.token) == nil
         else {
             return
         }
@@ -1246,7 +1267,8 @@ final class WMController {
             return cached
         }
 
-        let currentSize = admissionGeometry?.frame?.size
+        let currentSize =
+            admissionGeometry?.frame?.size
             ?? AXWindowService.framePreferFast(axRef)?.size
             ?? axManager.lastAppliedFrame(for: token.windowId)?.size
         let resolved = AXWindowService.sizeConstraints(axRef, currentSize: currentSize)
@@ -1275,7 +1297,8 @@ final class WMController {
             return workspaceMonitor
         }
         if let frame,
-           let approximatedMonitor = frame.center.monitorApproximation(in: workspaceManager.monitors)
+            let approximatedMonitor = frame.center.monitorApproximation(
+                in: workspaceManager.monitors)
         {
             return approximatedMonitor
         }
@@ -1299,13 +1322,16 @@ final class WMController {
         sourceFrame: CGRect? = nil,
         allowLiveFrameFallback: Bool = true
     ) -> CGRect? {
-        guard let frame = sourceFrame ?? (allowLiveFrameFallback ? liveFrame(for: entry) : nil) else { return nil }
+        guard let frame = sourceFrame ?? (allowLiveFrameFallback ? liveFrame(for: entry) : nil)
+        else { return nil }
         let offsetFrame = frame.offsetBy(dx: 50, dy: 50)
-        guard let monitor = floatingPlacementMonitor(
-            for: entry,
-            preferredMonitor: preferredMonitor,
-            frame: frame
-        ) else {
+        guard
+            let monitor = floatingPlacementMonitor(
+                for: entry,
+                preferredMonitor: preferredMonitor,
+                frame: frame
+            )
+        else {
             return offsetFrame
         }
         return clampedFloatingFrame(offsetFrame, in: monitor.visibleFrame)
@@ -1325,8 +1351,8 @@ final class WMController {
         allowLiveFrameFallback: Bool = true
     ) {
         guard workspaceManager.floatingState(for: token) == nil,
-              let entry = workspaceManager.entry(for: token),
-              let frame = observedFrame ?? (allowLiveFrameFallback ? liveFrame(for: entry) : nil)
+            let entry = workspaceManager.entry(for: token),
+            let frame = observedFrame ?? (allowLiveFrameFallback ? liveFrame(for: entry) : nil)
         else {
             return
         }
@@ -1348,9 +1374,11 @@ final class WMController {
         preferFrontmostWhenNonManagedFocusActive: Bool = false
     ) -> WindowToken? {
         let focusedToken = workspaceManager.focusedToken
-        let frontmostPid = commandHandler.frontmostAppPidProvider?()
+        let frontmostPid =
+            commandHandler.frontmostAppPidProvider?()
             ?? NSWorkspace.shared.frontmostApplication?.processIdentifier
-        let frontmostToken = commandHandler.frontmostFocusedWindowTokenProvider?()
+        let frontmostToken =
+            commandHandler.frontmostFocusedWindowTokenProvider?()
             ?? frontmostPid.flatMap { axEventHandler.focusedWindowToken(for: $0) }
         if preferFrontmostWhenNonManagedFocusActive, workspaceManager.isNonManagedFocusActive {
             return frontmostToken ?? focusedToken
@@ -1366,8 +1394,8 @@ final class WMController {
     private func focusedManagedTokenForCommand() -> WindowToken? {
         let token = focusedOrFrontmostWindowTokenForAutomation()
         guard let token,
-              workspaceManager.entry(for: token) != nil,
-              !workspaceManager.isAppHidden(token)
+            workspaceManager.entry(for: token) != nil,
+            !workspaceManager.isAppHidden(token)
         else {
             return nil
         }
@@ -1380,8 +1408,8 @@ final class WMController {
         preferredMonitor: Monitor? = nil
     ) -> CGRect? {
         guard !workspaceManager.isHiddenInCorner(token),
-              let entry = workspaceManager.entry(for: token),
-              let frame = liveFrame(for: entry)
+            let entry = workspaceManager.entry(for: token),
+            let frame = liveFrame(for: entry)
         else {
             return nil
         }
@@ -1408,8 +1436,10 @@ final class WMController {
         guard let entry = workspaceManager.entry(for: token) else { return false }
 
         if entry.mode == .floating {
-            guard captureVisibleFloatingGeometry(for: token, preferredMonitor: preferredMonitor) != nil
-                || workspaceManager.floatingState(for: token) != nil
+            guard
+                captureVisibleFloatingGeometry(for: token, preferredMonitor: preferredMonitor)
+                    != nil
+                    || workspaceManager.floatingState(for: token) != nil
             else {
                 return false
             }
@@ -1441,8 +1471,10 @@ final class WMController {
     private func scratchpadTarget(
         on monitorId: Monitor.ID? = nil
     ) -> (workspaceId: WorkspaceDescriptor.ID, monitor: Monitor)? {
-        guard let monitor = monitorId.flatMap({ workspaceManager.monitor(byId: $0) }) ?? monitorForInteraction(),
-              let workspaceId = workspaceManager.activeWorkspaceOrFirst(on: monitor.id)?.id
+        guard
+            let monitor = monitorId.flatMap({ workspaceManager.monitor(byId: $0) })
+                ?? monitorForInteraction(),
+            let workspaceId = workspaceManager.activeWorkspaceOrFirst(on: monitor.id)?.id
         else {
             return nil
         }
@@ -1457,15 +1489,15 @@ final class WMController {
             workspaceManager.lastFocusedToken(in: workspaceId),
             workspaceManager.preferredFocusToken(in: workspaceId),
             workspaceManager.lastFloatingFocusedToken(in: workspaceId),
-            workspaceManager.focusedToken
+            workspaceManager.focusedToken,
         ]
 
         for candidate in explicitCandidates {
             guard let candidate,
-                  candidate != excludedToken,
-                  let entry = workspaceManager.entry(for: candidate),
-                  entry.workspaceId == workspaceId,
-                  isManagedWindowDisplayable(entry.token)
+                candidate != excludedToken,
+                let entry = workspaceManager.entry(for: candidate),
+                entry.workspaceId == workspaceId,
+                isManagedWindowDisplayable(entry.token)
             else {
                 continue
             }
@@ -1508,15 +1540,18 @@ final class WMController {
     }
 
     func cleanupScratchpadWindowResourcesIfNeeded(for token: WindowToken) {
-        guard workspaceManager.isScratchpadToken(token)
-            || workspaceManager.hiddenState(for: token)?.isScratchpad == true
+        guard
+            workspaceManager.isScratchpadToken(token)
+                || workspaceManager.hiddenState(for: token)?.isScratchpad == true
         else {
             return
         }
         cleanupScratchpadWindowResources(for: token)
     }
 
-    func rekeyScratchpadWindowResources(from oldToken: WindowToken, to newToken: WindowToken, axRef: AXWindowRef) {
+    func rekeyScratchpadWindowResources(
+        from oldToken: WindowToken, to newToken: WindowToken, axRef: AXWindowRef
+    ) {
         guard workspaceManager.hiddenState(for: newToken)?.isScratchpad == true else { return }
         AXWindowService.unpinAXElement(for: UInt32(oldToken.windowId))
         AXWindowService.pinAXElement(axRef.element, for: UInt32(newToken.windowId))
@@ -1660,7 +1695,7 @@ final class WMController {
             return true
 
         case (.tiling, .tiling),
-             (.floating, .floating):
+            (.floating, .floating):
             return false
         }
     }
@@ -1686,30 +1721,32 @@ final class WMController {
     ) -> Bool {
         if let admissionGeometry = evaluation.admissionGeometry {
             if mode == .tiling,
-               !admissionGeometry.isSizeSettable
+                !admissionGeometry.isSizeSettable
             {
                 return true
             }
-            guard let frame = evaluation.facts.windowServer?.frame
-                ?? windowInfo?.frame
-                ?? admissionGeometry.frame
+            guard
+                let frame = evaluation.facts.windowServer?.frame
+                    ?? windowInfo?.frame
+                    ?? admissionGeometry.frame
             else {
                 return true
             }
             return !Self.isMeaningfulAdmissionFrame(frame)
         }
         if mode == .tiling,
-           !AXWindowService.isSizeSettable(axRef)
+            !AXWindowService.isSizeSettable(axRef)
         {
             return true
         }
         if let frame = evaluation.facts.windowServer?.frame ?? windowInfo?.frame,
-           Self.isMeaningfulAdmissionFrame(frame)
+            Self.isMeaningfulAdmissionFrame(frame)
         {
             return false
         }
-        guard let axFrame = AXWindowService.framePreferFast(axRef)
-            ?? (try? AXWindowService.frame(axRef))
+        guard
+            let axFrame = AXWindowService.framePreferFast(axRef)
+                ?? (try? AXWindowService.frame(axRef))
         else {
             return true
         }
@@ -1729,36 +1766,38 @@ final class WMController {
         context: WindowRuleReevaluationContext
     ) -> TrackedWindowMode? {
         if context == .automatic,
-           let existingEntry,
-           decision.isTransientWidgetSurfaceDecision
+            let existingEntry,
+            decision.isTransientWidgetSurfaceDecision
         {
             floatDemotionFirstSamplesByToken.removeValue(forKey: existingEntry.token)
             return existingEntry.mode
         }
 
-        guard let trackedMode = trackedModeForLifecycle(
-            decision: decision,
-            existingEntry: existingEntry
-        ) else {
+        guard
+            let trackedMode = trackedModeForLifecycle(
+                decision: decision,
+                existingEntry: existingEntry
+            )
+        else {
             return nil
         }
 
         guard context == .automatic,
-              let existingEntry,
-              decision.layoutDecisionKind == .fallbackLayout
+            let existingEntry,
+            decision.layoutDecisionKind == .fallbackLayout
         else {
             return trackedMode
         }
 
         if existingEntry.mode == .floating,
-           trackedMode == .tiling,
-           existingEntry.managedReplacementMetadata?.transientWindowServerEvidence == true
+            trackedMode == .tiling,
+            existingEntry.managedReplacementMetadata?.transientWindowServerEvidence == true
         {
             return .floating
         }
 
         if existingEntry.mode == .tiling,
-           trackedMode == .floating
+            trackedMode == .floating
         {
             return floatDemotionModeApplyingHysteresis(for: existingEntry.token, decision: decision)
         }
@@ -1772,10 +1811,10 @@ final class WMController {
         decision: WindowDecision
     ) -> TrackedWindowMode {
         guard !decision.heuristicReasons.contains(.attributeFetchFailed),
-              !decision.heuristicReasons.contains(.disabledFullscreenButton),
-              !decision.heuristicReasons.contains(.missingFullscreenButton),
-              !decision.heuristicReasons.contains(.nonStandardSubrole),
-              !decision.heuristicReasons.contains(.noButtonsOnNonStandardSubrole)
+            !decision.heuristicReasons.contains(.disabledFullscreenButton),
+            !decision.heuristicReasons.contains(.missingFullscreenButton),
+            !decision.heuristicReasons.contains(.nonStandardSubrole),
+            !decision.heuristicReasons.contains(.noButtonsOnNonStandardSubrole)
         else {
             return .tiling
         }
@@ -1837,7 +1876,9 @@ final class WMController {
         admissionGeometry: WindowAdmissionGeometryEvidence? = nil
     ) -> WindowDecisionEvaluation {
         let token = WindowToken(pid: pid, windowId: axRef.windowId)
-        if pid == ProcessInfo.processInfo.processIdentifier || isOwnedWindow(windowNumber: axRef.windowId) {
+        if pid == ProcessInfo.processInfo.processIdentifier
+            || isOwnedWindow(windowNumber: axRef.windowId)
+        {
             return Self.ownedWindowDispositionEvaluation(token: token)
         }
         let sizeConstraints = evaluateSizeConstraints(
@@ -1865,8 +1906,8 @@ final class WMController {
         var lookupAttempted = windowServerLookupAttempted || windowInfo != nil
         var resolvedWindowInfo = Self.exactWindowServerInfo(windowInfo, for: token)
         if resolvedWindowInfo == nil,
-           !lookupAttempted,
-           bundleId == WindowRuleEngine.cleanShotBundleId
+            !lookupAttempted,
+            bundleId == WindowRuleEngine.cleanShotBundleId
         {
             lookupAttempted = true
             resolvedWindowInfo = resolveWindowServerInfoForDisposition(
@@ -1894,7 +1935,7 @@ final class WMController {
 
         var evaluation = evaluate(with: resolvedWindowInfo)
         if evaluation.decision.deferredReason == .windowServerEvidenceMissing,
-           !lookupAttempted
+            !lookupAttempted
         {
             resolvedWindowInfo = resolveWindowServerInfoForDisposition(
                 token: token,
@@ -1915,7 +1956,9 @@ final class WMController {
         windowInfo: WindowServerInfo?,
         admissionGeometry: WindowAdmissionGeometryEvidence
     ) -> WindowDecisionEvaluation {
-        if token.pid == ProcessInfo.processInfo.processIdentifier || isOwnedWindow(windowNumber: token.windowId) {
+        if token.pid == ProcessInfo.processInfo.processIdentifier
+            || isOwnedWindow(windowNumber: token.windowId)
+        {
             return Self.ownedWindowDispositionEvaluation(token: token)
         }
         let appInfo = resolvedAppInfo(for: token.pid)
@@ -1960,7 +2003,8 @@ final class WMController {
             token: token,
             appFullscreen: appFullscreen
         )
-        let decision = applyingManualOverride
+        let decision =
+            applyingManualOverride
             ? WindowRuleEngine.applyingManualOverride(baseDecision, manualOverride: manualOverride)
             : baseDecision
         return WindowDecisionEvaluation(
@@ -1973,7 +2017,9 @@ final class WMController {
         )
     }
 
-    private static func ownedWindowDispositionEvaluation(token: WindowToken) -> WindowDecisionEvaluation {
+    private static func ownedWindowDispositionEvaluation(token: WindowToken)
+        -> WindowDecisionEvaluation
+    {
         WindowDecisionEvaluation(
             token: token,
             facts: WindowRuleFacts(
@@ -2015,9 +2061,9 @@ final class WMController {
         for token: WindowToken
     ) -> WindowServerInfo? {
         guard let windowInfo,
-              let windowId = UInt32(exactly: token.windowId),
-              windowInfo.id == windowId,
-              pid_t(windowInfo.pid) == token.pid
+            let windowId = UInt32(exactly: token.windowId),
+            windowInfo.id == windowId,
+            pid_t(windowInfo.pid) == token.pid
         else {
             return nil
         }
@@ -2035,9 +2081,9 @@ final class WMController {
         }
 
         guard axFacts.role != (kAXHelpTagRole as String),
-              bundleId == WindowRuleEngine.cleanShotBundleId
-              || WindowRuleEngine.isTransientWidgetAXCandidate(axFacts),
-              let windowId = UInt32(exactly: token.windowId)
+            bundleId == WindowRuleEngine.cleanShotBundleId
+                || WindowRuleEngine.isTransientWidgetAXCandidate(axFacts),
+            let windowId = UInt32(exactly: token.windowId)
         else {
             return nil
         }
@@ -2080,7 +2126,8 @@ final class WMController {
             workspaceName: evaluation.decision.workspaceName,
             minWidth: evaluation.decision.ruleEffects.minWidth,
             minHeight: evaluation.decision.ruleEffects.minHeight,
-            initialNiriContainerPrimarySpan: evaluation.decision.admissionHints.initialNiriContainerPrimarySpan,
+            initialNiriContainerPrimarySpan: evaluation.decision.admissionHints
+                .initialNiriContainerPrimarySpan,
             matchedRuleId: evaluation.decision.ruleEffects.matchedRuleId,
             heuristicReasons: evaluation.decision.heuristicReasons,
             attributeFetchSucceeded: evaluation.facts.ax.attributeFetchSucceeded
@@ -2088,7 +2135,8 @@ final class WMController {
     }
 
     func windowDecisionDebugSnapshot(for token: WindowToken) -> WindowDecisionDebugSnapshot? {
-        let axRef = workspaceManager.entry(for: token)?.axRef
+        let axRef =
+            workspaceManager.entry(for: token)?.axRef
             ?? AXWindowService.axWindowRef(for: UInt32(token.windowId), pid: token.pid)
         guard let axRef else { return nil }
         let evaluation = evaluateWindowDisposition(axRef: axRef, pid: token.pid)
@@ -2140,7 +2188,7 @@ final class WMController {
 
         for target in targets {
             switch target {
-            case let .window(token):
+            case .window(let token):
                 let existingEntry = workspaceManager.entry(for: token)
                 if let axRef = resolveAXWindowRef(for: token) {
                     resolvedAnyTarget = true
@@ -2150,7 +2198,7 @@ final class WMController {
                     resolvedAnyTarget = true
                     tokensToReevaluate.insert(token)
                 }
-            case let .pid(pid):
+            case .pid(let pid):
                 pidTargets.insert(pid)
             }
         }
@@ -2163,7 +2211,7 @@ final class WMController {
             if let app = NSRunningApplication(processIdentifier: pid) {
                 let windows = await axManager.windowsForApp(app)
                 guard !Task.isCancelled,
-                      workspaceManager.isSeqEpochCurrent(epochSeq, domains: epochDomains)
+                    workspaceManager.isSeqEpochCurrent(epochSeq, domains: epochDomains)
                 else {
                     return staleOutcome()
                 }
@@ -2183,7 +2231,7 @@ final class WMController {
         }
 
         guard !Task.isCancelled,
-              workspaceManager.isSeqEpochCurrent(epochSeq, domains: epochDomains)
+            workspaceManager.isSeqEpochCurrent(epochSeq, domains: epochDomains)
         else {
             return staleOutcome()
         }
@@ -2209,10 +2257,12 @@ final class WMController {
             let existingEntry = workspaceManager.entry(for: token)
             let axRef = liveWindowsByToken[token] ?? existingEntry?.axRef
             guard let axRef else { continue }
-            let createPlacementContext = existingEntry == nil
+            let createPlacementContext =
+                existingEntry == nil
                 ? axEventHandler.pendingCreatePlacementContext(for: token.windowId)
                 : nil
-            let placementOrigin: WorkspacePlacementOrigin = createPlacementContext == nil
+            let placementOrigin: WorkspacePlacementOrigin =
+                createPlacementContext == nil
                 ? .discovery
                 : .liveCreate
 
@@ -2220,15 +2270,18 @@ final class WMController {
             let evaluation = evaluateWindowDisposition(axRef: axRef, pid: token.pid)
             let interactionPolicy = WindowInteractionPolicy.resolve(for: evaluation)
 
-            guard let effectiveTrackedMode = trackedModePreservingAutomaticFallbackState(
-                decision: evaluation.decision,
-                existingEntry: existingEntry,
-                context: context
-            ) else {
+            guard
+                let effectiveTrackedMode = trackedModePreservingAutomaticFallbackState(
+                    decision: evaluation.decision,
+                    existingEntry: existingEntry,
+                    context: context
+                )
+            else {
                 axEventHandler.cancelTrackedTilingPromotionRetry(windowId: token.windowId)
                 if let existingEntry {
                     affectedWorkspaceIds.insert(existingEntry.workspaceId)
-                    let removesScratchpadResources = workspaceManager.isScratchpadToken(token)
+                    let removesScratchpadResources =
+                        workspaceManager.isScratchpadToken(token)
                         || workspaceManager.hiddenState(for: token)?.isScratchpad == true
                     _ = workspaceManager.removeWindow(pid: token.pid, windowId: token.windowId)
                     mouseEventHandler.discardNativeTitleBarDrag(for: token)
@@ -2260,7 +2313,8 @@ final class WMController {
             let oldEffects = existingEntry?.ruleEffects ?? .none
             let oldMode = existingEntry?.mode
             let oldWorkspaceId = existingEntry?.workspaceId
-            let structuralMatch = existingEntry == nil
+            let structuralMatch =
+                existingEntry == nil
                 ? axEventHandler.structuralReplacementMatch(
                     token: token,
                     bundleId: evaluation.facts.ax.bundleId,
@@ -2281,18 +2335,18 @@ final class WMController {
             )
 
             if existingEntry == nil,
-               let windowId = UInt32(exactly: token.windowId),
-               let structuralMatch,
-               axEventHandler.rekeyStructuralManagedReplacement(
-                   match: structuralMatch,
-                   token: token,
-                   windowId: windowId,
-                   axRef: axRef,
-                   bundleId: evaluation.facts.ax.bundleId,
-                   mode: effectiveTrackedMode,
-                   facts: evaluation.facts,
-                   admissionHints: evaluation.decision.admissionHints
-               )
+                let windowId = UInt32(exactly: token.windowId),
+                let structuralMatch,
+                axEventHandler.rekeyStructuralManagedReplacement(
+                    match: structuralMatch,
+                    token: token,
+                    windowId: windowId,
+                    axRef: axRef,
+                    bundleId: evaluation.facts.ax.bundleId,
+                    mode: effectiveTrackedMode,
+                    facts: evaluation.facts,
+                    admissionHints: evaluation.decision.admissionHints
+                )
             {
                 if workspaceManager.entry(for: token) != nil {
                     workspaceManager.setInteractionPolicy(interactionPolicy, for: token)
@@ -2302,18 +2356,26 @@ final class WMController {
                 continue
             }
 
-            let parentWindowId = evaluation.facts.windowServer.flatMap { $0.parentId == 0 ? nil : $0.parentId }
+            let parentWindowId = evaluation.facts.windowServer.flatMap {
+                $0.parentId == 0 ? nil : $0.parentId
+            }
             let managedReplacementMetadata = ManagedReplacementMetadata(
-                bundleId: evaluation.facts.ax.bundleId ?? existingEntry?.managedReplacementMetadata?.bundleId,
+                bundleId: evaluation.facts.ax.bundleId
+                    ?? existingEntry?.managedReplacementMetadata?.bundleId,
                 workspaceId: workspaceId,
                 mode: oldMode ?? effectiveTrackedMode,
                 role: evaluation.facts.ax.role ?? existingEntry?.managedReplacementMetadata?.role,
-                subrole: evaluation.facts.ax.subrole ?? existingEntry?.managedReplacementMetadata?.subrole,
-                title: evaluation.facts.ax.title ?? existingEntry?.managedReplacementMetadata?.title,
-                windowLevel: evaluation.facts.windowServer?.level ?? existingEntry?.managedReplacementMetadata?
+                subrole: evaluation.facts.ax.subrole
+                    ?? existingEntry?.managedReplacementMetadata?.subrole,
+                title: evaluation.facts.ax.title
+                    ?? existingEntry?.managedReplacementMetadata?.title,
+                windowLevel: evaluation.facts.windowServer?.level
+                    ?? existingEntry?.managedReplacementMetadata?
                     .windowLevel,
-                parentWindowId: parentWindowId ?? existingEntry?.managedReplacementMetadata?.parentWindowId,
-                frame: evaluation.facts.windowServer?.frame ?? existingEntry?.managedReplacementMetadata?.frame,
+                parentWindowId: parentWindowId
+                    ?? existingEntry?.managedReplacementMetadata?.parentWindowId,
+                frame: evaluation.facts.windowServer?.frame
+                    ?? existingEntry?.managedReplacementMetadata?.frame,
                 transientWindowServerEvidence: existingEntry?.managedReplacementMetadata?
                     .transientWindowServerEvidence == true
                     || evaluation.facts.windowServer?.hasTransientSurfaceEvidence == true,
@@ -2322,16 +2384,17 @@ final class WMController {
                     || evaluation.facts.degradedWindowServerChildEvidence
             )
 
-            let shouldAdmit = existingEntry.map {
-                LayoutRefreshController.shouldReadmitTrackedWindow(
-                    entry: $0,
-                    workspaceId: workspaceId,
-                    mode: oldMode ?? effectiveTrackedMode,
-                    ruleEffects: evaluation.decision.ruleEffects,
-                    shouldPreservePreFullscreenState: false,
-                    appFullscreen: false
-                )
-            } ?? true
+            let shouldAdmit =
+                existingEntry.map {
+                    LayoutRefreshController.shouldReadmitTrackedWindow(
+                        entry: $0,
+                        workspaceId: workspaceId,
+                        mode: oldMode ?? effectiveTrackedMode,
+                        ruleEffects: evaluation.decision.ruleEffects,
+                        shouldPreservePreFullscreenState: false,
+                        appFullscreen: false
+                    )
+                } ?? true
             if shouldAdmit {
                 _ = workspaceManager.addWindow(
                     axRef,
@@ -2371,23 +2434,30 @@ final class WMController {
             }
 
             if let updatedEntry = workspaceManager.entry(for: token) {
-                let parentWindowId = if let windowServer = evaluation.facts.windowServer {
-                    windowServer.parentId == 0 ? nil : windowServer.parentId
-                } else {
-                    updatedEntry.managedReplacementMetadata?.parentWindowId
-                }
+                let parentWindowId =
+                    if let windowServer = evaluation.facts.windowServer {
+                        windowServer.parentId == 0 ? nil : windowServer.parentId
+                    } else {
+                        updatedEntry.managedReplacementMetadata?.parentWindowId
+                    }
                 _ = workspaceManager.setManagedReplacementMetadata(
                     ManagedReplacementMetadata(
-                        bundleId: evaluation.facts.ax.bundleId ?? updatedEntry.managedReplacementMetadata?.bundleId,
+                        bundleId: evaluation.facts.ax.bundleId
+                            ?? updatedEntry.managedReplacementMetadata?.bundleId,
                         workspaceId: updatedEntry.workspaceId,
                         mode: updatedEntry.mode,
-                        role: evaluation.facts.ax.role ?? updatedEntry.managedReplacementMetadata?.role,
-                        subrole: evaluation.facts.ax.subrole ?? updatedEntry.managedReplacementMetadata?.subrole,
-                        title: evaluation.facts.ax.title ?? updatedEntry.managedReplacementMetadata?.title,
-                        windowLevel: evaluation.facts.windowServer?.level ?? updatedEntry.managedReplacementMetadata?
+                        role: evaluation.facts.ax.role
+                            ?? updatedEntry.managedReplacementMetadata?.role,
+                        subrole: evaluation.facts.ax.subrole
+                            ?? updatedEntry.managedReplacementMetadata?.subrole,
+                        title: evaluation.facts.ax.title
+                            ?? updatedEntry.managedReplacementMetadata?.title,
+                        windowLevel: evaluation.facts.windowServer?.level
+                            ?? updatedEntry.managedReplacementMetadata?
                             .windowLevel,
                         parentWindowId: parentWindowId,
-                        frame: evaluation.facts.windowServer?.frame ?? updatedEntry.managedReplacementMetadata?.frame,
+                        frame: evaluation.facts.windowServer?.frame
+                            ?? updatedEntry.managedReplacementMetadata?.frame,
                         transientWindowServerEvidence: updatedEntry.managedReplacementMetadata?
                             .transientWindowServerEvidence == true
                             || evaluation.facts.windowServer?.hasTransientSurfaceEvidence == true,
@@ -2411,7 +2481,7 @@ final class WMController {
                 relayoutNeeded = true
             }
             if workspaceManager.entry(for: token) != nil,
-               let windowId = UInt32(exactly: token.windowId)
+                let windowId = UInt32(exactly: token.windowId)
             {
                 axEventHandler.finishAdmissionRetryAfterTracking(windowId: windowId)
             }
@@ -2439,7 +2509,7 @@ final class WMController {
     func toggleFocusedWindowFloating() -> ExternalCommandResult {
         let token = focusedManagedTokenForCommand()
         guard let token,
-              let entry = workspaceManager.entry(for: token)
+            let entry = workspaceManager.entry(for: token)
         else {
             return .notFound
         }
@@ -2458,8 +2528,8 @@ final class WMController {
     @discardableResult
     func assignFocusedWindowToScratchpad() -> ExternalCommandResult {
         guard let token = focusedManagedTokenForCommand(),
-              let entry = workspaceManager.entry(for: token),
-              !isManagedWindowSuspendedForNativeFullscreen(token)
+            let entry = workspaceManager.entry(for: token),
+            !isManagedWindowSuspendedForNativeFullscreen(token)
         else {
             return .notFound
         }
@@ -2481,7 +2551,8 @@ final class WMController {
             }
         }
 
-        let preferredMonitor = monitorForInteraction() ?? workspaceManager.monitor(for: entry.workspaceId)
+        let preferredMonitor =
+            monitorForInteraction() ?? workspaceManager.monitor(for: entry.workspaceId)
         let transitionedFromTiling = entry.mode == .tiling
         guard prepareWindowForScratchpadAssignment(token, preferredMonitor: preferredMonitor) else {
             return .notFound
@@ -2492,7 +2563,8 @@ final class WMController {
         }
 
         guard let updatedEntry = workspaceManager.entry(for: token),
-              let hideMonitor = workspaceManager.monitor(for: updatedEntry.workspaceId) ?? preferredMonitor
+            let hideMonitor = workspaceManager.monitor(for: updatedEntry.workspaceId)
+                ?? preferredMonitor
         else {
             cleanupScratchpadWindowResources(for: token)
             return .notFound
@@ -2502,7 +2574,9 @@ final class WMController {
 
         if transitionedFromTiling {
             layoutRefreshController.requestLayoutCommandRelayout(
-                affectedWorkspaceIds: [workspaceManager.workspace(for: token) ?? updatedEntry.workspaceId]
+                affectedWorkspaceIds: [
+                    workspaceManager.workspace(for: token) ?? updatedEntry.workspaceId
+                ]
             )
         }
 
@@ -2520,12 +2594,15 @@ final class WMController {
             axRef: entry.axRef,
             pid: token.pid
         )
-        guard let trackedMode = trackedModeForLifecycle(
-            decision: evaluation.decision,
-            existingEntry: entry
-        ) else {
+        guard
+            let trackedMode = trackedModeForLifecycle(
+                decision: evaluation.decision,
+                existingEntry: entry
+            )
+        else {
             axEventHandler.cancelTrackedTilingPromotionRetry(windowId: token.windowId)
-            let removesScratchpadResources = workspaceManager.isScratchpadToken(token)
+            let removesScratchpadResources =
+                workspaceManager.isScratchpadToken(token)
                 || workspaceManager.hiddenState(for: token)?.isScratchpad == true
             _ = workspaceManager.removeWindow(pid: token.pid, windowId: token.windowId)
             mouseEventHandler.discardNativeTitleBarDrag(for: token)
@@ -2590,29 +2667,32 @@ final class WMController {
         if let hiddenState = workspaceManager.hiddenState(for: scratchpadToken) {
             let updatedEntry = workspaceManager.entry(for: scratchpadToken) ?? entry
             if hiddenState.isScratchpad || hiddenState.workspaceInactive {
-                let started = showScratchpadWindow(updatedEntry, on: target.workspaceId, monitor: target.monitor)
+                let started = showScratchpadWindow(
+                    updatedEntry, on: target.workspaceId, monitor: target.monitor)
                 return started ? .executed : .notFound
             }
             return .notFound
         }
 
-        let hasCapturedGeometry = captureVisibleFloatingGeometry(
-            for: scratchpadToken,
-            preferredMonitor: target.monitor
-        ) != nil || workspaceManager.floatingState(for: scratchpadToken) != nil
+        let hasCapturedGeometry =
+            captureVisibleFloatingGeometry(
+                for: scratchpadToken,
+                preferredMonitor: target.monitor
+            ) != nil || workspaceManager.floatingState(for: scratchpadToken) != nil
         guard hasCapturedGeometry else {
             return .notFound
         }
 
         let liveEntry = workspaceManager.entry(for: scratchpadToken) ?? entry
         if liveEntry.workspaceId == target.workspaceId,
-           isManagedWindowDisplayable(liveEntry.token)
+            isManagedWindowDisplayable(liveEntry.token)
         {
             hideScratchpadWindow(liveEntry, monitor: target.monitor)
             return .executed
         }
 
-        let started = showScratchpadWindow(liveEntry, on: target.workspaceId, monitor: target.monitor)
+        let started = showScratchpadWindow(
+            liveEntry, on: target.workspaceId, monitor: target.monitor)
         return started ? .executed : .notFound
     }
 
@@ -2622,10 +2702,6 @@ final class WMController {
 
     func openCommandPalette() {
         commandPaletteController.toggle(wmController: self)
-    }
-
-    func openSponsorsWindow() {
-        sponsorsWindowController.show()
     }
 
     func openMenuAnywhere() {
@@ -2688,17 +2764,20 @@ final class WMController {
             guard entry.layoutReason == .standard else { continue }
             guard !workspaceManager.isAppHidden(pid: entry.pid) else { continue }
             guard visibleWorkspaceIds.contains(entry.workspaceId) else { continue }
-            guard let targetMonitor = workspaceManager.monitor(for: entry.workspaceId)
-                ?? monitorForInteraction()
-                ?? workspaceManager.monitors.first
+            guard
+                let targetMonitor = workspaceManager.monitor(for: entry.workspaceId)
+                    ?? monitorForInteraction()
+                    ?? workspaceManager.monitors.first
             else {
                 continue
             }
 
-            guard let targetFrame = workspaceManager.resolvedFloatingFrame(
-                for: entry.token,
-                preferredMonitor: targetMonitor
-            ) else {
+            guard
+                let targetFrame = workspaceManager.resolvedFloatingFrame(
+                    for: entry.token,
+                    preferredMonitor: targetMonitor
+                )
+            else {
                 continue
             }
 
@@ -2711,8 +2790,10 @@ final class WMController {
                     targetMonitor: targetMonitor,
                     currentFrame: liveFrame(for: entry),
                     targetFrame: targetFrame,
-                    isScratchpadHidden: workspaceManager.hiddenState(for: entry.token)?.isScratchpad == true,
-                    isWorkspaceInactiveHidden: workspaceManager.hiddenState(for: entry.token)?.workspaceInactive == true
+                    isScratchpadHidden: workspaceManager.hiddenState(for: entry.token)?.isScratchpad
+                        == true,
+                    isWorkspaceInactiveHidden: workspaceManager.hiddenState(for: entry.token)?
+                        .workspaceInactive == true
                 )
             )
         }
@@ -2724,7 +2805,8 @@ final class WMController {
 
         for operation in rescuePlan.operations {
             guard let entry = workspaceManager.entry(for: operation.token) else { continue }
-            let wasWorkspaceInactiveHidden = workspaceManager.hiddenState(for: operation.token)?
+            let wasWorkspaceInactiveHidden =
+                workspaceManager.hiddenState(for: operation.token)?
                 .workspaceInactive == true
             if !wasWorkspaceInactiveHidden {
                 workspaceManager.updateFloatingGeometry(
@@ -2792,7 +2874,8 @@ final class WMController {
                     guard !isManagedWindowSuppressedByMacOSHide(token) else { return nil }
                     return engine.findNode(for: token, in: workspaceId)
                 }
-                let preferredNode = preferredNodeId
+                let preferredNode =
+                    preferredNodeId
                     .flatMap { engine.findNode(by: $0, in: workspaceId) as? NiriWindow }
                     .flatMap { node in
                         isManagedWindowSuppressedByMacOSHide(node.token) ? nil : node
@@ -2809,7 +2892,7 @@ final class WMController {
             }
         case .dwindle:
             if let token = dwindleEngine?.selectedNode(in: workspaceId)?.windowToken,
-               !isManagedWindowSuppressedByMacOSHide(token)
+                !isManagedWindowSuppressedByMacOSHide(token)
             {
                 _ = workspaceManager.commitWorkspaceSelection(
                     nodeId: nil,
@@ -2820,8 +2903,8 @@ final class WMController {
                 return
             }
             if let preferredToken,
-               !isManagedWindowSuppressedByMacOSHide(preferredToken),
-               dwindleEngine?.findNode(for: preferredToken, in: workspaceId) != nil
+                !isManagedWindowSuppressedByMacOSHide(preferredToken),
+                dwindleEngine?.findNode(for: preferredToken, in: workspaceId) != nil
             {
                 commitWorkspaceFocusCandidate(preferredToken, in: workspaceId)
                 return
@@ -2842,7 +2925,7 @@ final class WMController {
         switch workspaceManager.activeLayoutKind(for: workspaceId) {
         case .niri:
             if let engine = niriEngine,
-               let node = engine.findNode(for: token, in: workspaceId)
+                let node = engine.findNode(for: token, in: workspaceId)
             {
                 _ = workspaceManager.commitWorkspaceSelection(
                     nodeId: node.id,
@@ -2854,7 +2937,7 @@ final class WMController {
             }
         case .dwindle:
             if let engine = dwindleEngine,
-               engine.findNode(for: token, in: workspaceId) != nil
+                engine.findNode(for: token, in: workspaceId) != nil
             {
                 _ = workspaceManager.commitWorkspaceSelection(
                     nodeId: nil,
@@ -2887,11 +2970,13 @@ final class WMController {
         preferredRecoveryToken: WindowToken? = nil
     ) {
         guard !shouldSuppressManagedFocusRecovery else { return }
-        guard !workspaceManager.hasPendingNativeFullscreenTransition(in: workspaceId) else { return }
+        guard !workspaceManager.hasPendingNativeFullscreenTransition(in: workspaceId) else {
+            return
+        }
 
         if let pendingFocusedToken = workspaceManager.pendingFocusedToken,
-           workspaceManager.pendingFocusedWorkspaceId == workspaceId,
-           !isManagedWindowSuppressedByMacOSHide(pendingFocusedToken)
+            workspaceManager.pendingFocusedWorkspaceId == workspaceId,
+            !isManagedWindowSuppressedByMacOSHide(pendingFocusedToken)
         {
             commitWorkspaceFocusCandidate(pendingFocusedToken, in: workspaceId)
             return
@@ -2899,8 +2984,8 @@ final class WMController {
 
         if let preferredRecoveryToken {
             if let entry = workspaceManager.entry(for: preferredRecoveryToken),
-               entry.workspaceId == workspaceId,
-               !isManagedWindowSuppressedByMacOSHide(preferredRecoveryToken)
+                entry.workspaceId == workspaceId,
+                !isManagedWindowSuppressedByMacOSHide(preferredRecoveryToken)
             {
                 let routedDwindleFocus = commitWorkspaceFocusCandidate(
                     preferredRecoveryToken,
@@ -2915,17 +3000,19 @@ final class WMController {
         }
 
         if let focusedToken = workspaceManager.focusedToken,
-           workspaceManager.entry(for: focusedToken)?.workspaceId == workspaceId,
-           !isManagedWindowSuppressedByMacOSHide(focusedToken)
+            workspaceManager.entry(for: focusedToken)?.workspaceId == workspaceId,
+            !isManagedWindowSuppressedByMacOSHide(focusedToken)
         {
             commitWorkspaceFocusCandidate(focusedToken, in: workspaceId)
             return
         }
 
-        guard let nextFocusToken = workspaceManager.resolveAndSetWorkspaceFocusToken(
-            in: workspaceId,
-            onMonitor: workspaceManager.monitorId(for: workspaceId)
-        ) else {
+        guard
+            let nextFocusToken = workspaceManager.resolveAndSetWorkspaceFocusToken(
+                in: workspaceId,
+                onMonitor: workspaceManager.monitorId(for: workspaceId)
+            )
+        else {
             return
         }
 
@@ -2949,12 +3036,16 @@ final class WMController {
             return
         }
         guard let entry = workspaceManager.entry(for: token) else { return }
-        guard let frame = preferredFrame ?? AXWindowService.framePreferFast(entry.axRef) else { return }
+        guard let frame = preferredFrame ?? AXWindowService.framePreferFast(entry.axRef) else {
+            return
+        }
 
         let center = frame.center
 
         guard NSScreen.screens.contains(where: { $0.frame.contains(center) }) else {
-            MouseTrace.record("focus-warp suppressed (off-screen) token=\(token) center=\(TraceFormat.point(center))")
+            MouseTrace.record(
+                "focus-warp suppressed (off-screen) token=\(token) center=\(TraceFormat.point(center))"
+            )
             return
         }
 
@@ -3002,7 +3093,9 @@ extension WMController {
     }
 
     var isSystemModalFocusActive: Bool {
-        guard let systemModalFocusToken = workspaceManager.systemModalFocusToken else { return false }
+        guard let systemModalFocusToken = workspaceManager.systemModalFocusToken else {
+            return false
+        }
         return systemModalFocusToken == workspaceManager.focusedToken
     }
 
@@ -3019,13 +3112,13 @@ extension WMController {
     ) {
         guard !workspaceManager.isAppHidden(pid: pid) else { return }
         if let entry = workspaceManager.entry(forWindowId: windowId),
-           workspaceManager.isAppHidden(pid: entry.pid)
+            workspaceManager.isAppHidden(pid: entry.pid)
         {
             return
         }
         let policy = workspaceManager.entry(forWindowId: windowId)?.interactionPolicy ?? .full
         guard policy.mayFocus,
-              focusPolicyEngine.evaluate(.windowFronting).allowsFocusChange
+            focusPolicyEngine.evaluate(.windowFronting).allowsFocusChange
         else {
             return
         }
@@ -3040,7 +3133,7 @@ extension WMController {
 
     func performWindowOrdering(windowId: Int) {
         if let entry = workspaceManager.entry(forWindowId: windowId),
-           workspaceManager.isAppHidden(pid: entry.pid)
+            workspaceManager.isAppHidden(pid: entry.pid)
         {
             return
         }
@@ -3051,8 +3144,8 @@ extension WMController {
 
     func retryManagedFocusFronting(_ request: ManagedFocusRequest) {
         guard let entry = workspaceManager.entry(for: request.token),
-              entry.workspaceId == request.workspaceId,
-              !isManagedWindowSuppressedByMacOSHide(request.token)
+            entry.workspaceId == request.workspaceId,
+            !isManagedWindowSuppressedByMacOSHide(request.token)
         else {
             return
         }
@@ -3064,7 +3157,8 @@ extension WMController {
     }
 
     func activateNativeFullscreenPlaceholder(_ originalToken: WindowToken) {
-        guard let record = workspaceManager.nativeFullscreenRecord(originalToken: originalToken) else {
+        guard let record = workspaceManager.nativeFullscreenRecord(originalToken: originalToken)
+        else {
             NativeFullscreenPlaceholderTrace.record(
                 NativeFullscreenPlaceholderTrace.makeRecord(
                     .activationRejected,
@@ -3152,7 +3246,8 @@ extension WMController {
             onMonitor: workspaceManager.monitorId(for: entry.workspaceId)
         )
         let workspaceId = workspaceManager.workspace(for: token) ?? entry.workspaceId
-        let canceledRequest = intentLedger.cancelManagedRequest(matching: token, workspaceId: workspaceId)
+        let canceledRequest = intentLedger.cancelManagedRequest(
+            matching: token, workspaceId: workspaceId)
         if let canceledRequest {
             _ = workspaceManager.cancelManagedFocusRequest(
                 matching: token,
@@ -3174,7 +3269,6 @@ extension WMController {
         }
         return changed
     }
-
 
     func focusWindow(
         _ token: WindowToken,
@@ -3231,13 +3325,13 @@ extension WMController {
     ) -> Bool {
         let workspaceId = entry.workspaceId
         guard entry.mode == .tiling,
-              entry.layoutReason == .standard,
-              workspaceManager.activeLayoutKind(for: workspaceId) == .dwindle,
-              let monitorId = workspaceManager.monitorId(for: workspaceId),
-              workspaceManager.activeWorkspace(on: monitorId)?.id == workspaceId,
-              let snapshot = dwindleEngine?.tileSnapshot(for: entry.token, in: workspaceId),
-              snapshot.members.count > 1,
-              snapshot.activeToken != entry.token
+            entry.layoutReason == .standard,
+            workspaceManager.activeLayoutKind(for: workspaceId) == .dwindle,
+            let monitorId = workspaceManager.monitorId(for: workspaceId),
+            workspaceManager.activeWorkspace(on: monitorId)?.id == workspaceId,
+            let snapshot = dwindleEngine?.tileSnapshot(for: entry.token, in: workspaceId),
+            snapshot.members.count > 1,
+            snapshot.activeToken != entry.token
         else {
             return false
         }

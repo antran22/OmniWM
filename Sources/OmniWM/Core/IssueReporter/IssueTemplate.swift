@@ -11,7 +11,7 @@ enum IssueTemplate {
         "## Steps to Reproduce",
         "## Expected Behavior",
         "## Actual Behavior",
-        "## Additional Context"
+        "## Additional Context",
     ]
 
     static func assemble(
@@ -21,7 +21,9 @@ enum IssueTemplate {
         actualBehavior: String,
         additionalContext: String
     ) -> String {
-        let contents = [summary, stepsToReproduce, expectedBehavior, actualBehavior, additionalContext]
+        let contents = [
+            summary, stepsToReproduce, expectedBehavior, actualBehavior, additionalContext,
+        ]
         return zip(requiredHeaders, contents)
             .map { header, content in
                 let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -55,7 +57,8 @@ enum IssueTemplate {
             sections.append("**Regression:** No, it never worked.")
         case .yes:
             let version = content.regressionVersion.trimmingCharacters(in: .whitespacesAndNewlines)
-            sections.append("**Regression:** Yes" + (version.isEmpty ? "." : " — last worked in \(version)."))
+            sections.append(
+                "**Regression:** Yes" + (version.isEmpty ? "." : " — last worked in \(version)."))
         }
 
         return sections.joined(separator: "\n\n")
@@ -66,11 +69,6 @@ enum IssueTemplate {
     static let hotkeyContextPreamble = loadPrompt("issue-hotkey-context-preamble")
 
     private static func loadPrompt(_ name: String) -> String {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "md", subdirectory: "Prompts"),
-              let text = try? String(contentsOf: url, encoding: .utf8)
-        else {
-            fatalOffMain("Missing bundled prompt resource: Prompts/\(name).md")
-        }
-        return text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return ""
     }
 }
