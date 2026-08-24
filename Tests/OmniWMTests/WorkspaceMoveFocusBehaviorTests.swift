@@ -877,25 +877,6 @@ extension WorkspaceMoveFocusBehaviorTests {
         to workspaceId: WorkspaceDescriptor.ID,
         controller: WMController
     ) throws -> WindowHandle {
-        pid: pid_t,
-        windowId: Int,
-        to workspaceId: WorkspaceDescriptor.ID,
-        fixture: Fixture
-    ) throws -> WindowHandle {
-        try addManagedWindow(
-            pid: pid,
-            windowId: windowId,
-            to: workspaceId,
-            controller: fixture.controller
-        )
-    }
-
-    private func addManagedWindow(
-        pid: pid_t,
-        windowId: Int,
-        to workspaceId: WorkspaceDescriptor.ID,
-        controller: WMController
-    ) throws -> WindowHandle {
         let token = controller.workspaceManager.addWindow(
             AXWindowRef(element: AXUIElementCreateApplication(pid), windowId: windowId),
             pid: pid,
