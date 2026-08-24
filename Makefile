@@ -36,6 +36,10 @@ run:
 
 release:
 	./Scripts/package-app.sh release dev
+	-pkill -x OmniWM
+	rm -rf /Applications/OmniWM.app/
+	cp -a ./dist/OmniWM.app/ /Applications/OmniWM.app
+	open /Applications/OmniWM.app
 
 release-check: build
 

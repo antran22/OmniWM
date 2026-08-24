@@ -85,29 +85,36 @@ final class StatusBarController: NSObject {
         let diagnostics = StatusMenuHost.makeMenu()
         let helpLinks = StatusMenuHost.makeMenu()
 
-        menu.addItem(StatusMenuHost.makeHostedItem(
-            dismissing: menu,
-            content: StatusMenuPrimaryView(model: model).environment(motionPolicy)
-        ))
-        advanced.addItem(StatusMenuHost.makeHostedItem(
-            dismissing: menu,
-            content: StatusMenuAdvancedView(model: model).environment(motionPolicy)
-        ))
-        diagnostics.addItem(StatusMenuHost.makeHostedItem(
-            dismissing: menu,
-            content: StatusMenuDiagnosticsView(model: model).environment(motionPolicy)
-        ))
-        helpLinks.addItem(StatusMenuHost.makeHostedItem(
-            dismissing: menu,
-            content: StatusMenuHelpLinksView(model: model).environment(motionPolicy)
-        ))
-        menu.addItem(submenuParent(title: "Advanced", icon: "slider.horizontal.3", submenu: advanced))
+        menu.addItem(
+            StatusMenuHost.makeHostedItem(
+                dismissing: menu,
+                content: StatusMenuPrimaryView(model: model).environment(motionPolicy)
+            ))
+        advanced.addItem(
+            StatusMenuHost.makeHostedItem(
+                dismissing: menu,
+                content: StatusMenuAdvancedView(model: model).environment(motionPolicy)
+            ))
+        diagnostics.addItem(
+            StatusMenuHost.makeHostedItem(
+                dismissing: menu,
+                content: StatusMenuDiagnosticsView(model: model).environment(motionPolicy)
+            ))
+        helpLinks.addItem(
+            StatusMenuHost.makeHostedItem(
+                dismissing: menu,
+                content: StatusMenuHelpLinksView(model: model).environment(motionPolicy)
+            ))
+        menu.addItem(
+            submenuParent(title: "Advanced", icon: "slider.horizontal.3", submenu: advanced))
         menu.addItem(submenuParent(title: "Diagnostics", icon: "stethoscope", submenu: diagnostics))
-        menu.addItem(submenuParent(title: "Help & Links", icon: "questionmark.circle", submenu: helpLinks))
-        menu.addItem(StatusMenuHost.makeHostedItem(
-            dismissing: menu,
-            content: StatusMenuFooterView(model: model).environment(motionPolicy)
-        ))
+        menu.addItem(
+            submenuParent(title: "Help & Links", icon: "questionmark.circle", submenu: helpLinks))
+        menu.addItem(
+            StatusMenuHost.makeHostedItem(
+                dismissing: menu,
+                content: StatusMenuFooterView(model: model).environment(motionPolicy)
+            ))
 
         self.menu = menu
         menus = [menu, advanced, diagnostics, helpLinks]
@@ -149,7 +156,7 @@ final class StatusBarController: NSObject {
             button.layer?.removeAnimation(forKey: recordingPulseKey)
             button.layer?.opacity = 1
             button.image = OmniWMBrandMark.statusItemImage(pointSize: 18)
-            button.contentTintColor = nil
+            button.contentTintColor = .labelColor
             button.toolTip = nil
         }
         updateButtonAccessibility(button)
@@ -204,7 +211,8 @@ final class StatusBarController: NSObject {
     }
 
     private func updateButtonAccessibility(_ button: NSStatusBarButton) {
-        let summary = settings.statusBarShowWorkspaceName
+        let summary =
+            settings.statusBarShowWorkspaceName
             ? controller?.activeStatusBarWorkspaceSummary()
             : nil
         let workspaceLabel = summary.map {
@@ -228,16 +236,18 @@ final class StatusBarController: NSObject {
         updateButtonAppearance()
 
         guard settings.statusBarShowWorkspaceName,
-              let summary = controller?.activeStatusBarWorkspaceSummary()
+            let summary = controller?.activeStatusBarWorkspaceSummary()
         else {
             button.title = ""
             button.imagePosition = .imageOnly
             return
         }
 
-        let workspaceLabel = settings.statusBarUseWorkspaceId ? summary.workspaceRawName : summary.workspaceLabel
+        let workspaceLabel =
+            settings.statusBarUseWorkspaceId ? summary.workspaceRawName : summary.workspaceLabel
         let focusedAppName = settings.statusBarShowAppNames ? summary.focusedAppName : nil
-        button.title = Self.statusButtonTitle(workspaceLabel: workspaceLabel, focusedAppName: focusedAppName)
+        button.title = Self.statusButtonTitle(
+            workspaceLabel: workspaceLabel, focusedAppName: focusedAppName)
         button.imagePosition = .imageLeft
     }
 
