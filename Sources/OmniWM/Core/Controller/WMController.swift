@@ -383,7 +383,6 @@ final class WMController {
         setMoveMouseToFocusedWindow(settings.moveMouseToFocusedWindow)
 
         setWorkspaceBarEnabled(settings.workspaceBarEnabled)
-        setPreventSleepEnabled(settings.preventSleepEnabled)
 
         // External edits to settings.toml otherwise stop here at refreshStatusBar
         // and skip subsystems that read settings only at trigger time. Push the
@@ -513,14 +512,6 @@ final class WMController {
     func cleanupUIOnStop() {
         workspaceBarRevealMonitor.stop()
         workspaceBarManager.cleanup()
-    }
-
-    func setPreventSleepEnabled(_ enabled: Bool) {
-        if enabled {
-            SleepPreventionManager.shared.preventSleep()
-        } else {
-            SleepPreventionManager.shared.allowSleep()
-        }
     }
 
     @discardableResult

@@ -99,7 +99,6 @@ struct SettingsExport: Equatable {
 
     var monitorGapSettings: [MonitorGapSettings]
 
-    var preventSleepEnabled: Bool
     var updateChecksEnabled: Bool
     var ipcEnabled: Bool
     var scrollGestureEnabled: Bool
@@ -201,7 +200,6 @@ extension SettingsExport {
             dwindleMoveToRootStable: true,
             monitorDwindleSettings: [],
             monitorGapSettings: [],
-            preventSleepEnabled: false,
             updateChecksEnabled: true,
             ipcEnabled: false,
             scrollGestureEnabled: true,

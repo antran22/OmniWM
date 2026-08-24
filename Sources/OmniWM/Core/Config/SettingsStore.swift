@@ -393,10 +393,6 @@ final class SettingsStore {
         didSet { scheduleSave() }
     }
 
-    var preventSleepEnabled = SettingsStore.defaultExport.preventSleepEnabled {
-        didSet { scheduleSave() }
-    }
-
     var updateChecksEnabled = SettingsStore.defaultExport.updateChecksEnabled {
         didSet { scheduleSave() }
     }
@@ -637,7 +633,6 @@ final class SettingsStore {
             dwindleMoveToRootStable: dwindleMoveToRootStable,
             monitorDwindleSettings: monitorDwindleSettings,
             monitorGapSettings: monitorGapSettings.filter(\.hasOverrides),
-            preventSleepEnabled: preventSleepEnabled,
             updateChecksEnabled: updateChecksEnabled,
             ipcEnabled: ipcEnabled,
             scrollGestureEnabled: scrollGestureEnabled,
@@ -771,7 +766,6 @@ final class SettingsStore {
         monitorDwindleSettings = export.monitorDwindleSettings
         monitorGapSettings = export.monitorGapSettings.filter(\.hasOverrides)
 
-        preventSleepEnabled = export.preventSleepEnabled
         updateChecksEnabled = export.updateChecksEnabled
         ipcEnabled = export.ipcEnabled
         scrollGestureEnabled = export.scrollGestureEnabled

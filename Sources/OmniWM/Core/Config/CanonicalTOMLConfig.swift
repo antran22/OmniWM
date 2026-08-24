@@ -36,7 +36,6 @@ struct CanonicalTOMLConfig: Codable, Equatable {
         var systemHyperTrigger: SystemHyperTrigger
         var hyperKeyModifiers: HyperKeyModifiers
         var defaultLayoutType: String
-        var preventSleepEnabled: Bool
         var updateChecksEnabled: Bool
         var ipcEnabled: Bool
         var animationsEnabled: Bool
@@ -427,12 +426,6 @@ extension CanonicalTOMLConfig.General {
             String.self,
             forKey: .defaultLayoutType,
             default: defaults.defaultLayoutType,
-            recovering: recovering
-        )
-        preventSleepEnabled = try container.decode(
-            Bool.self,
-            forKey: .preventSleepEnabled,
-            default: defaults.preventSleepEnabled,
             recovering: recovering
         )
         updateChecksEnabled = try container.decode(
@@ -1000,7 +993,6 @@ extension CanonicalTOMLConfig {
             systemHyperTrigger: export.systemHyperTrigger,
             hyperKeyModifiers: export.hyperKeyModifiers,
             defaultLayoutType: export.defaultLayoutType,
-            preventSleepEnabled: export.preventSleepEnabled,
             updateChecksEnabled: export.updateChecksEnabled,
             ipcEnabled: export.ipcEnabled,
             animationsEnabled: export.animationsEnabled
@@ -1196,7 +1188,6 @@ extension CanonicalTOMLConfig {
             dwindleMoveToRootStable: dwindle.moveToRootStable,
             monitorDwindleSettings: monitorDwindleOverrides,
             monitorGapSettings: monitorGapOverrides,
-            preventSleepEnabled: general.preventSleepEnabled,
             updateChecksEnabled: general.updateChecksEnabled,
             ipcEnabled: general.ipcEnabled,
             scrollGestureEnabled: gestures.scrollEnabled,
