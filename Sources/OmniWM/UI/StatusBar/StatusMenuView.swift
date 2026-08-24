@@ -113,7 +113,7 @@ final class StatusMenuHelpPresentation {
             }
             guard !Task.isCancelled, let self else { return }
             switch transition {
-            case let .present(control):
+            case .present(let control):
                 selection.presentHovered(control)
             case .settle:
                 selection.settleAfterHoverExit()
@@ -152,7 +152,9 @@ struct StatusMenuPrimaryView: View {
                 MenuDivider()
             }
             MenuSectionLabel(text: "CONTROLS")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+            LazyVGrid(
+                columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6
+            ) {
                 ForEach(model.toggleTiles) { tile in
                     MenuToggleTile(
                         control: tile.control,
@@ -206,10 +208,6 @@ struct StatusMenuFooterView: View {
     var body: some View {
         VStack(spacing: 0) {
             MenuDivider()
-            MenuActionRow(icon: "sparkles", label: "Omni Sponsors") {
-                model.openSponsors()
-            }
-            MenuDivider()
             MenuActionRow(icon: "power", label: "Quit OmniWM", isDestructive: true) {
                 model.quit()
             }
@@ -258,7 +256,8 @@ struct StatusMenuAdvancedView: View {
                     model.removeCLI()
                 }
             case .conflict:
-                MenuInfoRow(icon: "exclamationmark.triangle.fill", label: "CLI path is already occupied")
+                MenuInfoRow(
+                    icon: "exclamationmark.triangle.fill", label: "CLI path is already occupied")
             case .homebrewManaged:
                 MenuInfoRow(icon: "checkmark.circle.fill", label: "CLI available via Homebrew")
             case .notInstalled:

@@ -168,7 +168,8 @@ final class StatusMenuModel {
     var ipcMenuEnabled = false
     var infoAlertPresenter: (String, String) -> Void
     var confirmationAlertPresenter: (String, String, String, String) -> Bool
-    var settingsFileActionPerformer: (SettingsFileAction, SettingsStore) throws -> SettingsFileStatus
+    var settingsFileActionPerformer:
+        (SettingsFileAction, SettingsStore) throws -> SettingsFileStatus
     private(set) var cliStatus: AppCLIExposureStatus?
     private(set) var menuPresentationGeneration = 0
 
@@ -309,7 +310,7 @@ final class StatusMenuModel {
                     get: { settings.mouseWarpEnabled },
                     set: { settings.mouseWarpEnabled = $0 }
                 )
-            )
+            ),
         ]
         return tiles
     }
@@ -337,10 +338,6 @@ final class StatusMenuModel {
         checkForUpdatesAction?()
     }
 
-    func openSponsors() {
-        controller?.openSponsorsWindow()
-    }
-
     func quit() {
         NSApplication.shared.terminate(nil)
     }
@@ -351,13 +348,14 @@ final class StatusMenuModel {
         Task {
             switch await controller.toggleTraceCaptureForUI(desiredState: .toggle) {
             case .noChange,
-                 .started:
+                .started:
                 break
-            case let .stopped(artifact):
+            case .stopped(let artifact):
                 NSWorkspace.shared.activateFileViewerSelecting([artifact.url])
-            case let .writeFailed(reason):
+            case .writeFailed(let reason):
                 infoAlertPresenter(
-                    wasRecording ? "Recording could not be saved" : "Recording could not be started",
+                    wasRecording
+                        ? "Recording could not be saved" : "Recording could not be started",
                     reason
                 )
             }
@@ -378,7 +376,7 @@ final class StatusMenuModel {
     func installCLI() {
         guard let cliManager else { return }
         let status = cliManager.exposureStatus()
-        guard case let .notInstalled(linkURL, directoryOnPath) = status else {
+        guard case .notInstalled(let linkURL, let directoryOnPath) = status else {
             cliStatus = status
             return
         }
@@ -387,15 +385,18 @@ final class StatusMenuModel {
         var message =
             "OmniWM will create a symlink at \(linkURL.path) pointing to its bundled omniwmctl binary."
         if !directoryOnPath {
-            message += "\n\n\(directoryURL.path) is not currently in your PATH, so Terminal may not find `omniwmctl` until you add that directory."
+            message +=
+                "\n\n\(directoryURL.path) is not currently in your PATH, so Terminal may not find `omniwmctl` until you add that directory."
         }
 
-        guard confirmationAlertPresenter(
-            "Install CLI to PATH?",
-            message,
-            "Install",
-            "Cancel"
-        ) else {
+        guard
+            confirmationAlertPresenter(
+                "Install CLI to PATH?",
+                message,
+                "Install",
+                "Cancel"
+            )
+        else {
             return
         }
 
@@ -410,12 +411,14 @@ final class StatusMenuModel {
 
     func removeCLI() {
         guard let cliManager else { return }
-        guard confirmationAlertPresenter(
-            "Remove CLI from PATH?",
-            "OmniWM will remove the symlink it created for `omniwmctl`.",
-            "Remove",
-            "Cancel"
-        ) else {
+        guard
+            confirmationAlertPresenter(
+                "Remove CLI from PATH?",
+                "OmniWM will remove the symlink it created for `omniwmctl`.",
+                "Remove",
+                "Cancel"
+            )
+        else {
             return
         }
 
@@ -430,17 +433,18 @@ final class StatusMenuModel {
 
     func installResultMessage(_ result: AppCLIInstallResult) -> String {
         switch result {
-        case let .installed(linkURL, directoryOnPath),
-             let .alreadyInstalled(linkURL, directoryOnPath):
-            let state = directoryOnPath
+        case .installed(let linkURL, let directoryOnPath),
+            .alreadyInstalled(let linkURL, let directoryOnPath):
+            let state =
+                directoryOnPath
                 ? "You can now run `omniwmctl` from Terminal."
                 : "Add \(linkURL.deletingLastPathComponent().path) to PATH before using `omniwmctl` in Terminal."
             return "\(linkURL.path)\n\n\(state)"
-        case let .homebrewManaged(linkURL):
+        case .homebrewManaged(let linkURL):
             return "Homebrew already manages `omniwmctl` at \(linkURL.path)."
-        case let .notInstalled(linkURL):
+        case .notInstalled(let linkURL):
             return "No OmniWM-managed CLI symlink was found at \(linkURL.path)."
-        case let .removed(linkURL):
+        case .removed(let linkURL):
             return "Removed OmniWM's CLI symlink at \(linkURL.path)."
         }
     }

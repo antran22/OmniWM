@@ -34,6 +34,9 @@ run:
 	-pkill -x OmniWM
 	open ./dist/OmniWM.app
 
+release:
+	./Scripts/package-app.sh release dev
+
 release-check: build
 
 verify: format-check lint build
