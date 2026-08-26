@@ -274,6 +274,9 @@ struct StatusMenuDiagnosticsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            MenuActionRow(icon: "arrow.triangle.2.circlepath", label: "Rescan Windows") {
+                model.rescanWindows()
+            }
             MenuActionRow(
                 icon: traceIcon,
                 label: traceLabel

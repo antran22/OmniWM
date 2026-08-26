@@ -225,6 +225,8 @@ final class CommandHandler {
             controller.raiseAllFloatingWindows()
         case .rescueOffscreenWindows:
             _ = controller.rescueOffscreenWindows()
+        case .rescanWindows:
+            controller.requestManualFullRescan()
         case .toggleFocusedWindowFloating:
             return controller.toggleFocusedWindowFloating()
         case .assignFocusedWindowToScratchpad:
@@ -768,6 +770,15 @@ final class CommandHandler {
         }
     }
 
+    private func isFocusable(token: WindowToken, in workspaceId: WorkspaceDescriptor.ID) -> Bool {
+        guard let controller else { return false }
+        guard let entry = controller.workspaceManager.entry(for: token) else { return false }
+        guard entry.workspaceId == workspaceId else { return false }
+        guard entry.hiddenState == nil else { return false }
+        guard !controller.workspaceManager.isAppHidden(token) else { return false }
+        return true
+    }
+
     private func cycleWindowsInNiri(forward: Bool, workspaceId: WorkspaceDescriptor.ID) {
         guard let controller else { return }
         guard let engine = controller.niriEngine else { return }
@@ -777,46 +788,53 @@ final class CommandHandler {
         orderedTokens.append(contentsOf: controller.workspaceManager.floatingEntries(in: workspaceId).map(\.token))
         guard orderedTokens.count > 1 else { return }
 
-        let currentToken = controller.workspaceManager.focusedToken
-        let currentIndex = currentToken.flatMap { orderedTokens.firstIndex(of: $0) } ?? 0
+        let startToken = controller.workspaceManager.focusedToken
+        let startIndex = startToken.flatMap { orderedTokens.firstIndex(of: $0) } ?? 0
+        let count = orderedTokens.count
 
-        let delta = forward ? 1 : -1
-        let nextIndex = (currentIndex + delta + orderedTokens.count) % orderedTokens.count
-        let targetToken = orderedTokens[nextIndex]
+        for step in 1...count {
+            let delta = forward ? step : -step
+            let idx = (startIndex + delta + count) % count
+            let token = orderedTokens[idx]
 
-        if let targetWindow = engine.findNode(for: targetToken, in: workspaceId) {
-            var state = controller.workspaceManager.niriViewportState(for: workspaceId)
-            state.selectedNodeId = targetWindow.id
+            guard isFocusable(token: token, in: workspaceId) else { continue }
 
-            let gap = controller.innerGap(for: monitor)
-            let workingFrame = controller.insetWorkingFrame(for: monitor)
-            let motion = controller.motionPolicy.snapshot()
-            let orientation = controller.settings.effectiveOrientation(for: monitor)
+            if let targetWindow = engine.findNode(for: token, in: workspaceId) {
+                var state = controller.workspaceManager.niriViewportState(for: workspaceId)
+                state.selectedNodeId = targetWindow.id
 
-            controller.workspaceManager.withEngineMutationScope {
-                engine.activateWindow(targetWindow.id, in: workspaceId)
-                engine.ensureSelectionVisible(
-                    node: targetWindow,
-                    in: workspaceId,
-                    motion: motion,
-                    state: &state,
-                    workingFrame: workingFrame,
-                    gaps: gap,
-                    orientation: orientation
+                let gap = controller.innerGap(for: monitor)
+                let workingFrame = controller.insetWorkingFrame(for: monitor)
+                let motion = controller.motionPolicy.snapshot()
+                let orientation = controller.settings.effectiveOrientation(for: monitor)
+
+                controller.workspaceManager.withEngineMutationScope {
+                    engine.activateWindow(targetWindow.id, in: workspaceId)
+                    engine.ensureSelectionVisible(
+                        node: targetWindow,
+                        in: workspaceId,
+                        motion: motion,
+                        state: &state,
+                        workingFrame: workingFrame,
+                        gaps: gap,
+                        orientation: orientation
+                    )
+                }
+
+                _ = controller.workspaceManager.applySessionPatch(
+                    .init(
+                        workspaceId: workspaceId,
+                        viewportState: state,
+                        rememberedFocusToken: nil,
+                        plannedSeq: controller.workspaceManager.worldSeq
+                    )
                 )
+                controller.niriLayoutHandler.focusSelectedWindowAndRequestRelayout(in: workspaceId)
+                return
+            } else {
+                controller.focusWindow(token)
+                return
             }
-
-            _ = controller.workspaceManager.applySessionPatch(
-                .init(
-                    workspaceId: workspaceId,
-                    viewportState: state,
-                    rememberedFocusToken: nil,
-                    plannedSeq: controller.workspaceManager.worldSeq
-                )
-            )
-            controller.niriLayoutHandler.focusSelectedWindowAndRequestRelayout(in: workspaceId)
-        } else {
-            controller.focusWindow(targetToken)
         }
     }
 
@@ -829,22 +847,31 @@ final class CommandHandler {
         orderedTokens.append(contentsOf: controller.workspaceManager.floatingEntries(in: workspaceId).map(\.token))
         guard orderedTokens.count > 1 else { return }
 
-        let currentToken = controller.workspaceManager.focusedToken
-        let currentIndex = currentToken.flatMap { orderedTokens.firstIndex(of: $0) } ?? 0
+        let startToken = controller.workspaceManager.focusedToken
+        let startIndex = startToken.flatMap { orderedTokens.firstIndex(of: $0) } ?? 0
+        let count = orderedTokens.count
 
-        let delta = forward ? 1 : -1
-        let nextIndex = (currentIndex + delta + orderedTokens.count) % orderedTokens.count
-        let targetToken = orderedTokens[nextIndex]
+        for step in 1...count {
+            let delta = forward ? step : -step
+            let idx = (startIndex + delta + count) % count
+            let token = orderedTokens[idx]
 
-        if engine.findNode(for: targetToken, in: workspaceId) != nil {
-            controller.dwindleLayoutHandler.activateWindow(
-                targetToken,
-                in: workspaceId,
-                layoutRefresh: true,
-                focusAfterLayout: true
-            )
-        } else {
-            controller.focusWindow(targetToken)
+            guard isFocusable(token: token, in: workspaceId) else { continue }
+
+            if engine.findNode(for: token, in: workspaceId) != nil {
+                let outcome = controller.dwindleLayoutHandler.activateWindow(
+                    token,
+                    in: workspaceId,
+                    layoutRefresh: true,
+                    focusAfterLayout: true
+                )
+                if outcome != .missing {
+                    return
+                }
+            } else {
+                controller.focusWindow(token)
+                return
+            }
         }
     }
 

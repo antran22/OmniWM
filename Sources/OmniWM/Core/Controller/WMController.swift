@@ -691,14 +691,17 @@ final class WMController {
         for monitor: Monitor,
         projection options: WorkspaceBarProjectionOptions
     ) -> [WorkspaceBarItem] {
-        WorkspaceBarDataSource.workspaceBarItems(
+        let deadWindowIds = staleWorkspaceBarWindowIds(on: monitor)
+        scheduleRescanForStaleWindows(deadWindowIds)
+        return WorkspaceBarDataSource.workspaceBarItems(
             for: monitor,
             options: options,
             workspaceManager: workspaceManager,
             appInfoCache: appInfoCache,
             iconResolver: workspaceBarIconResolver,
             focusedToken: workspaceManager.focusedToken,
-            settings: settings
+            settings: settings,
+            deadWindowIds: deadWindowIds
         )
     }
 
@@ -706,15 +709,71 @@ final class WMController {
         for monitor: Monitor,
         projection options: WorkspaceBarProjectionOptions
     ) -> WorkspaceBarProjection {
-        WorkspaceBarDataSource.workspaceBarProjection(
+        let deadWindowIds = staleWorkspaceBarWindowIds(on: monitor)
+        scheduleRescanForStaleWindows(deadWindowIds)
+        return WorkspaceBarDataSource.workspaceBarProjection(
             for: monitor,
             options: options,
             workspaceManager: workspaceManager,
             appInfoCache: appInfoCache,
             iconResolver: workspaceBarIconResolver,
             focusedToken: workspaceManager.focusedToken,
-            settings: settings
+            settings: settings,
+            deadWindowIds: deadWindowIds
         )
+    }
+
+    /// Detects tracked windows that no longer exist in the Window Server (e.g.
+    /// destroy notifications were dropped) so they never reach the workspace bar,
+    /// and schedules a targeted rescan to retire the stale entries.
+    private func staleWorkspaceBarWindowIds(on monitor: Monitor) -> Set<Int> {
+        var windowIds = Set<UInt32>()
+        for workspace in workspaceManager.workspaces(on: monitor.id) {
+            for entry in workspaceManager.entries(in: workspace.id) {
+                guard let windowId = UInt32(exactly: entry.windowId) else { continue }
+                windowIds.insert(windowId)
+            }
+        }
+        if let scratchpadToken = workspaceManager.scratchpadToken(),
+           let entry = workspaceManager.entry(for: scratchpadToken),
+           let windowId = UInt32(exactly: entry.windowId)
+        {
+            windowIds.insert(windowId)
+        }
+        guard !windowIds.isEmpty else { return [] }
+        // Fail open: an unavailable Window Server connection must not blank the bar.
+        guard let infoById = SkyLight.shared.queryWindowInfo(windowIds: windowIds) else { return [] }
+        return Set(windowIds.subtracting(infoById.keys).map(Int.init))
+    }
+
+    private func scheduleRescanForStaleWindows(_ windowIds: Set<Int>) {
+        guard !windowIds.isEmpty else { return }
+        var windowIdsByPID: [pid_t: Set<Int>] = [:]
+        for windowId in windowIds {
+            guard let entry = workspaceManager.entry(forWindowId: windowId) else { continue }
+            windowIdsByPID[entry.pid, default: []].insert(windowId)
+        }
+        layoutRefreshController.scheduleMissingConfirmation(
+            scope: .targeted(
+                appPIDs: Set(windowIdsByPID.keys),
+                nativeSpaceIds: [],
+                nativeSpaceWindowIdsByPID: windowIdsByPID
+            )
+        )
+    }
+
+    func requestManualFullRescan() {
+        layoutRefreshController.requestFullRescan(reason: .staleFullRescan, scope: .all)
+    }
+
+    /// Periodic heartbeat: probes every monitor's tracked windows against the
+    /// Window Server and routes any dead ones through the debounced targeted
+    /// rescan so dropped destroy notifications self-heal.
+    func sweepStaleWindowsAcrossMonitors() {
+        for monitor in workspaceManager.monitors {
+            let deadWindowIds = staleWorkspaceBarWindowIds(on: monitor)
+            scheduleRescanForStaleWindows(deadWindowIds)
+        }
     }
 
     func focusWorkspaceFromBar(id workspaceId: WorkspaceDescriptor.ID) {

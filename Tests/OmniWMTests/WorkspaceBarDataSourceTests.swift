@@ -243,6 +243,71 @@ final class WorkspaceBarDataSourceTests: XCTestCase {
         XCTAssertEqual(fixture.workspaceManager.entry(for: token)?.mode, .floating)
     }
 
+    func testStaleWindowsAreDroppedFromItemsAndScratchpadPill() throws {
+        let fixture = try makeFixture()
+        let live = addWindow(
+            pid: 51_001,
+            windowId: 51_101,
+            bundleId: "com.example.live",
+            mode: .tiling,
+            to: fixture
+        )
+        let stale = addWindow(
+            pid: 51_002,
+            windowId: 51_102,
+            bundleId: "com.example.stale",
+            mode: .tiling,
+            to: fixture
+        )
+        let staleScratchpad = addWindow(
+            pid: 51_003,
+            windowId: 51_103,
+            bundleId: "com.example.scratchpad",
+            mode: .floating,
+            to: fixture
+        )
+        XCTAssertTrue(fixture.workspaceManager.setScratchpadToken(staleScratchpad))
+
+        let projection = project(
+            fixture,
+            showFloatingWindows: true,
+            excludedBundleIDs: [],
+            deadWindowIds: [stale.windowId, staleScratchpad.windowId]
+        )
+        let item = try XCTUnwrap(projection.items.first { $0.id == fixture.workspaceId })
+
+        XCTAssertEqual(item.tiledWindows.map(\.id), [live])
+        XCTAssertNil(projection.scratchpad)
+        XCTAssertNotNil(fixture.workspaceManager.entry(for: stale))
+        XCTAssertEqual(fixture.workspaceManager.scratchpadToken(), staleScratchpad)
+    }
+
+    func testWorkspaceWhoseOnlyWindowsAreStaleLosesBarOccupancy() throws {
+        let fixture = try makeFixture()
+        let inactiveWorkspaceId = try XCTUnwrap(
+            fixture.workspaceManager.workspaceId(for: "2", createIfMissing: true)
+        )
+        _ = addWindow(
+            token: WindowToken(pid: 52_001, windowId: 52_101),
+            bundleId: "com.example.ghost",
+            mode: .tiling,
+            workspaceId: inactiveWorkspaceId,
+            workspaceManager: fixture.workspaceManager
+        )
+
+        let occupiedProjection = project(fixture, excludedBundleIDs: [])
+        XCTAssertTrue(occupiedProjection.items.contains { $0.id == inactiveWorkspaceId })
+
+        let staleOnlyProjection = project(
+            fixture,
+            hideEmptyWorkspaces: true,
+            excludedBundleIDs: [],
+            deadWindowIds: [52_101]
+        )
+        XCTAssertFalse(staleOnlyProjection.items.contains { $0.id == inactiveWorkspaceId })
+        XCTAssertNotNil(fixture.workspaceManager.entry(forWindowId: 52_101))
+    }
+
     func testWorkspaceBarIPCUsesFilteredProjectionWhileWindowsQueryRetainsEntry() throws {
         let settings = makeSettingsStore()
         XCTAssertTrue(settings.addWorkspaceBarExcludedBundleID("com.example.ipc"))
@@ -540,7 +605,8 @@ final class WorkspaceBarDataSourceTests: XCTestCase {
         deduplicate: Bool = false,
         hideEmptyWorkspaces: Bool = false,
         showFloatingWindows: Bool = false,
-        excludedBundleIDs: Set<String>
+        excludedBundleIDs: Set<String>,
+        deadWindowIds: Set<Int> = []
     ) -> WorkspaceBarProjection {
         WorkspaceBarDataSource.workspaceBarProjection(
             for: fixture.monitor,
@@ -554,7 +620,8 @@ final class WorkspaceBarDataSourceTests: XCTestCase {
             appInfoCache: fixture.appInfoCache,
             iconResolver: fixture.iconResolver,
             focusedToken: nil,
-            settings: fixture.settings
+            settings: fixture.settings,
+            deadWindowIds: deadWindowIds
         )
     }
 

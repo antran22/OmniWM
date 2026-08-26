@@ -340,6 +340,10 @@ final class StatusMenuModel {
         }
     }
 
+    func rescanWindows() {
+        controller?.requestManualFullRescan()
+    }
+
     func performSettingsFileAction(_ action: SettingsFileAction) {
         do {
             _ = try settingsFileActionPerformer(

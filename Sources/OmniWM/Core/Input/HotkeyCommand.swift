@@ -107,6 +107,7 @@ enum HotkeyCommand: Codable, Equatable, Hashable {
 
     case raiseAllFloatingWindows
     case rescueOffscreenWindows
+    case rescanWindows
     case toggleFocusedWindowFloating
     case assignFocusedWindowToScratchpad
     case toggleScratchpadWindow

@@ -870,6 +870,13 @@ enum ActionCatalog {
                 keywords: ["rescue", "offscreen", "off-screen"]
             ),
             action(
+                id: "rescanWindows",
+                command: .rescanWindows,
+                category: .layout,
+                binding: .unassigned,
+                keywords: ["rescan", "scan", "refresh", "stale", "ghost"]
+            ),
+            action(
                 id: "toggleFocusedWindowFloating",
                 command: .toggleFocusedWindowFloating,
                 category: .layout,
@@ -1038,6 +1045,7 @@ enum ActionCatalog {
              .openCommandPalette,
              .raiseAllFloatingWindows,
              .rescueOffscreenWindows,
+             .rescanWindows,
              .toggleFocusedWindowFloating,
              .assignFocusedWindowToScratchpad,
              .toggleScratchpadWindow,
@@ -1128,6 +1136,7 @@ enum ActionCatalog {
         case .openCommandPalette: "Toggle Command Palette"
         case .raiseAllFloatingWindows: "Raise All Floating Windows"
         case .rescueOffscreenWindows: "Rescue Off-Screen Floating Windows"
+        case .rescanWindows: "Rescan Windows"
         case .toggleFocusedWindowFloating: "Toggle Focused Window Floating"
         case .assignFocusedWindowToScratchpad: "Assign Focused Window to Scratchpad"
         case .toggleScratchpadWindow: "Toggle Scratchpad Window"
@@ -1287,6 +1296,8 @@ enum ActionCatalog {
             .raiseAllFloatingWindows
         case .rescueOffscreenWindows:
             .rescueOffscreenWindows
+        case .rescanWindows:
+            nil
         case .toggleWorkspaceLayout:
             .toggleWorkspaceLayout
         case .toggleFullscreen:

@@ -25,7 +25,8 @@ enum WorkspaceBarDataSource {
         appInfoCache: AppInfoCache,
         iconResolver: WorkspaceBarIconResolver,
         focusedToken: WindowToken?,
-        settings: SettingsStore
+        settings: SettingsStore,
+        deadWindowIds: Set<Int> = []
     ) -> [WorkspaceBarItem] {
         workspaceItems(
             for: monitor,
@@ -34,7 +35,8 @@ enum WorkspaceBarDataSource {
             appInfoCache: appInfoCache,
             iconResolver: iconResolver,
             focusedToken: focusedToken,
-            settings: settings
+            settings: settings,
+            deadWindowIds: deadWindowIds
         )
     }
 
@@ -45,7 +47,8 @@ enum WorkspaceBarDataSource {
         appInfoCache: AppInfoCache,
         iconResolver: WorkspaceBarIconResolver,
         focusedToken: WindowToken?,
-        settings: SettingsStore
+        settings: SettingsStore,
+        deadWindowIds: Set<Int> = []
     ) -> WorkspaceBarProjection {
         WorkspaceBarProjection(
             items: workspaceItems(
@@ -55,7 +58,8 @@ enum WorkspaceBarDataSource {
                 appInfoCache: appInfoCache,
                 iconResolver: iconResolver,
                 focusedToken: focusedToken,
-                settings: settings
+                settings: settings,
+                deadWindowIds: deadWindowIds
             ),
             scratchpad: scratchpadItem(
                 options: options,
@@ -63,7 +67,8 @@ enum WorkspaceBarDataSource {
                 appInfoCache: appInfoCache,
                 iconResolver: iconResolver,
                 focusedToken: focusedToken,
-                settings: settings
+                settings: settings,
+                deadWindowIds: deadWindowIds
             )
         )
     }
@@ -75,14 +80,16 @@ enum WorkspaceBarDataSource {
         appInfoCache: AppInfoCache,
         iconResolver: WorkspaceBarIconResolver,
         focusedToken: WindowToken?,
-        settings: SettingsStore
+        settings: SettingsStore,
+        deadWindowIds: Set<Int>
     ) -> [WorkspaceBarItem] {
         var workspaces = workspaceManager.workspaces(on: monitor.id).map { workspace in
             workspaceSnapshot(
                 for: workspace,
                 options: options,
                 workspaceManager: workspaceManager,
-                appInfoCache: appInfoCache
+                appInfoCache: appInfoCache,
+                deadWindowIds: deadWindowIds
             )
         }
 
@@ -146,7 +153,8 @@ enum WorkspaceBarDataSource {
         for workspace: WorkspaceDescriptor,
         options: WorkspaceBarProjectionOptions,
         workspaceManager: WorkspaceManager,
-        appInfoCache: AppInfoCache
+        appInfoCache: AppInfoCache,
+        deadWindowIds: Set<Int>
     ) -> WorkspaceSnapshot {
         let projectedEntries = workspaceManager.barVisibleEntries(
             in: workspace.id,
@@ -155,6 +163,7 @@ enum WorkspaceBarDataSource {
         var tiledEntries: [WindowState] = []
         var floatingEntries: [WindowState] = []
         for entry in projectedEntries {
+            if deadWindowIds.contains(entry.windowId) { continue }
             if isExcluded(entry, options: options, appInfoCache: appInfoCache) {
                 continue
             }
@@ -179,10 +188,12 @@ enum WorkspaceBarDataSource {
         appInfoCache: AppInfoCache,
         iconResolver: WorkspaceBarIconResolver,
         focusedToken: WindowToken?,
-        settings: SettingsStore
+        settings: SettingsStore,
+        deadWindowIds: Set<Int>
     ) -> WorkspaceBarScratchpadItem? {
         guard let scratchpadToken = workspaceManager.scratchpadToken(),
               let entry = workspaceManager.entry(for: scratchpadToken),
+              !deadWindowIds.contains(entry.windowId),
               !isExcluded(entry, options: options, appInfoCache: appInfoCache),
               let window = createWindowItems(
                   entries: [entry],
