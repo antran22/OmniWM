@@ -122,13 +122,11 @@ final class ServiceLifecycleManager {
     private var wakeObserver: NSObjectProtocol?
     private var permissionCheckerTask: Task<Void, Never>?
     private var topologyInventoryStabilityTask: Task<Void, Never>?
-    private var staleWindowSweepTask: Task<Void, Never>?
     private var topologyInventoryStabilityGeneration: UInt64 = 0
     private var topologyInventoryRequest: NativeSpaceInventoryRequest?
     private(set) var isSecureInputActive = false
     private static let topologyInventorySampleInterval: Duration = .milliseconds(100)
     private static let topologyInventoryRetryInterval: Duration = .seconds(1)
-    private static let staleWindowSweepInterval: Duration = .seconds(5)
 
     init(controller: WMController) {
         self.controller = controller
@@ -253,7 +251,6 @@ final class ServiceLifecycleManager {
         controller.spaceTracker.start()
         performStartupRefresh()
         startSecureInputMonitor()
-        startStaleWindowSweep()
         startLockScreenObserver()
     }
 
@@ -612,26 +609,6 @@ final class ServiceLifecycleManager {
         }
     }
 
-    private func startStaleWindowSweep() {
-        staleWindowSweepTask?.cancel()
-        staleWindowSweepTask = Task { @MainActor [weak self] in
-            while !Task.isCancelled {
-                guard let self, let controller = self.controller else { return }
-                controller.sweepStaleWindowsAcrossMonitors()
-                do {
-                    try await Task.sleep(for: Self.staleWindowSweepInterval)
-                } catch {
-                    return
-                }
-            }
-        }
-    }
-
-    private func cancelStaleWindowSweep() {
-        staleWindowSweepTask?.cancel()
-        staleWindowSweepTask = nil
-    }
-
     private func cancelStableTopologyInventory() {
         topologyInventoryStabilityGeneration &+= 1
         topologyInventoryStabilityTask?.cancel()
@@ -772,7 +749,6 @@ final class ServiceLifecycleManager {
         guard let controller else { return }
         controller.hasStartedServices = false
         cancelStableTopologyInventory()
-        cancelStaleWindowSweep()
 
         let hiddenPIDs = controller.workspaceManager.hiddenAppPIDs
         let trackedPIDs = Set(controller.workspaceManager.allEntries().map(\.pid))

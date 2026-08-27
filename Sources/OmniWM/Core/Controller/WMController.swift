@@ -766,16 +766,6 @@ final class WMController {
         layoutRefreshController.requestFullRescan(reason: .staleFullRescan, scope: .all)
     }
 
-    /// Periodic heartbeat: probes every monitor's tracked windows against the
-    /// Window Server and routes any dead ones through the debounced targeted
-    /// rescan so dropped destroy notifications self-heal.
-    func sweepStaleWindowsAcrossMonitors() {
-        for monitor in workspaceManager.monitors {
-            let deadWindowIds = staleWorkspaceBarWindowIds(on: monitor)
-            scheduleRescanForStaleWindows(deadWindowIds)
-        }
-    }
-
     func focusWorkspaceFromBar(id workspaceId: WorkspaceDescriptor.ID) {
         windowActionHandler.focusWorkspaceFromBar(id: workspaceId)
     }
